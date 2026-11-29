@@ -244,8 +244,8 @@ export const Glass: React.FC<P & { fill?: number }> = ({ fill = 0.8, ...p }) => 
   const xl = (y: number) => -34 + (6 * (y + 60)) / 118;
   return (
     <G {...p}>
-      <path d="M -34 -60 L 34 -60 L 28 58 Q 27 66 19 66 H -19 Q -27 66 -28 58 Z" fill="#fff" opacity={0.3} />
-      {fill > 0.02 && <path d={`M ${xl(yt)} ${yt} L ${-xl(yt)} ${yt} L 28 58 Q 27 66 19 66 H -19 Q -27 66 -28 58 Z`} fill="#8EC9F2" opacity={0.9} />}
+      <path d="M -34 -60 L 34 -60 L 28 58 Q 27 66 19 66 H -19 Q -27 66 -28 58 Z" fill="#fff" opacity={0.5} />
+      {fill > 0.02 && <path d={`M ${xl(yt)} ${yt} L ${-xl(yt)} ${yt} L 28 58 Q 27 66 19 66 H -19 Q -27 66 -28 58 Z`} fill="#6DBBF2" opacity={1} />}
       <rect x={-24} y={-48} width={7} height={92} rx={3.5} fill="#fff" opacity={0.4} />
     </G>
   );
