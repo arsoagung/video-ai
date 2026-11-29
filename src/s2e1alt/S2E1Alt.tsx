@@ -466,7 +466,12 @@ const Scene7: React.FC<{ t: number }> = ({ t }) => {
   const Gt = { x: g0.x - 6, y: g0.y - 4 };
   const mouth = sideW(X, cy, S, 1, 4, 80, -282);
   const R = { x: X + 60, y: cy + 10 };
-  const hand = kfPath(ph, [[0, R], [0.16, Bt], [0.28, Bt], [0.48, mouth], [0.56, mouth], [0.68, Gt], [0.74, Gt], [0.86, mouth], [0.91, mouth], [0.97, Gt], [1, R]]);
+  // minum: BIBIR GELAS (sisi atas) menempel ke bibir; gelas miring ke arah muka, tangan memegang badan gelas
+  const lips = sideW(X, cy, S, 1, 4, 72, -276);
+  const th = (32 * Math.PI) / 180;
+  const gMouth = { x: lips.x - 48 * Math.sin(th), y: lips.y + 48 * Math.cos(th) };
+  const hDrink = { x: gMouth.x - 6, y: gMouth.y - 4 };
+  const hand = kfPath(ph, [[0, R], [0.16, Bt], [0.28, Bt], [0.48, mouth], [0.56, mouth], [0.68, Gt], [0.74, Gt], [0.86, hDrink], [0.91, hDrink], [0.97, Gt], [1, R]]);
   const headBack = seg(ph, 0.8, 0.86) - seg(ph, 0.91, 0.96);
   const base: SidePose = { lean: 4, head: -14 * headBack };
   const pose: SidePose = { ...base, armN: ikSide(X, GROUND, S, base, 1, false, hand) };
@@ -485,8 +490,9 @@ const Scene7: React.FC<{ t: number }> = ({ t }) => {
         <rect x={1014} y={table + 24} width={20} height={GROUND - table - 24} rx={9} fill={LIB_COL.track} />
       </g>
       <L.PillBottle cx={bot.x} cy={bot.y} s={0.7 * enter} op={enter} />
-      <L.Glass cx={glassPos.x} cy={glassPos.y} s={0.8 * enter} rot={tilt} fill={water} op={enter} />
+      {!holdGlass && <L.Glass cx={glassPos.x} cy={glassPos.y} s={0.8 * enter} rot={tilt} fill={water} op={enter} />}
       <Hum x={X} gy={GROUND} s={S * enter} role="blue" pose={pose} op={enter} />
+      {holdGlass && <L.Glass cx={glassPos.x} cy={glassPos.y} s={0.8 * enter} rot={tilt} fill={water} op={enter} />}
       {pillVis && <L.Tablet cx={hp.x + 16} cy={hp.y - 8} s={0.2} rot={-30} op={enter} />}
       <BigText t={t} a={a + 0.2} b={b} y={430} lines={['ARV — ANTIRETROVIRAL']} size={52} color="#72E3D3" />
     </>

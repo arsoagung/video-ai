@@ -23,5 +23,5 @@ done
 rm -f out/S2E1alt/list.txt
 for j in 0 1 2 3 4 5; do echo "file 'c$j.mp4'" >> out/S2E1alt/list.txt; done
 ffmpeg -y -loglevel error -f concat -safe 0 -i out/S2E1alt/list.txt -c copy out/S2E1alt/all.mp4 >> $LOG 2>&1
-ffmpeg -y -loglevel error -i out/S2E1alt/all.mp4 -i out/S2E1/vo_synced.wav -filter_complex "[1:a]loudnorm=I=-14:TP=-1.5:LRA=7,apad[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -shortest out/S2E1_alt.mp4 >> $LOG 2>&1
+ffmpeg -y -loglevel error -i out/S2E1alt/all.mp4 -i out/S2E1/vo_synced.wav -filter_complex "[1:a]loudnorm=I=-14:TP=-1.5:LRA=7,apad[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -shortest out/S2E1.mp4 >> $LOG 2>&1
 echo "ALL DONE $(date)" >> $LOG
