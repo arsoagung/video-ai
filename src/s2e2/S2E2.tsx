@@ -328,14 +328,14 @@ const Scene2: React.FC<{ t: number }> = ({ t }) => {
   const X = 430;
   const cy = cyOf(GROUND, S);
   const table = 1090;
-  const bot = { x: 640, y: table - 62 };
-  const g0 = { x: 560, y: table - 48 };
+  const bot = { x: 560, y: table - 62 };
+  const g0 = { x: 660, y: table - 48 };
   const Bt = { x: bot.x - 10, y: bot.y - 14 };
   const Gt = { x: g0.x - 6, y: g0.y - 4 };
   const mouth = sideW(X, cy, S, 1, 4, 80, -282);
   const R = { x: X + 60, y: cy + 10 };
   const lips = sideW(X, cy, S, 1, 4, 72, -276);
-  const th = (32 * Math.PI) / 180;
+  const th = (-32 * Math.PI) / 180;
   const gMouth = { x: lips.x - 48 * Math.sin(th), y: lips.y + 48 * Math.cos(th) };
   const hDrink = { x: gMouth.x - 6, y: gMouth.y - 4 };
   const hand = kfPath(ph, [[0, R], [0.16, Bt], [0.28, Bt], [0.48, mouth], [0.56, mouth], [0.68, Gt], [0.74, Gt], [0.86, hDrink], [0.91, hDrink], [0.97, Gt], [1, R]]);
@@ -344,15 +344,15 @@ const Scene2: React.FC<{ t: number }> = ({ t }) => {
   const pose: SidePose = { ...base, armN: ikSide(X, GROUND, S, base, 1, false, hand) };
   const holdGlass = ph > 0.74 && ph < 0.97;
   const glassPos = holdGlass ? { x: hand.x + 6, y: hand.y + 4 } : g0;
-  const tilt = 32 * (seg(ph, 0.82, 0.87) - seg(ph, 0.91, 0.95));
+  const tilt = -32 * (seg(ph, 0.82, 0.87) - seg(ph, 0.91, 0.95));
   const water = ph < 0.86 ? 0.85 : 0.5;
   const pillVis = ph > 0.26 && ph < 0.54;
   const marks = Array.from({ length: Math.floor(pr(t, a + 0.4, b - 0.4, sine) * 6) }, (_, i) => i);
   return (
     <>
       <Floor op={enter} />
-      <L.Calendar cx={260} cy={640} s={1.15 * enter} op={enter} marks={marks} markColor="#72E3D3" />
-      <g transform="translate(1080 0) scale(-1 1)">
+      <L.Calendar cx={820} cy={640} s={1.15 * enter} op={enter} marks={marks} markColor="#72E3D3" />
+      <g>
       <g opacity={enter}>
         <rect x={500} y={table} width={600} height={24} rx={12} fill="#D6E6F5" />
         <rect x={526} y={table + 24} width={20} height={GROUND - table - 24} rx={9} fill={LIB_COL.track} />
