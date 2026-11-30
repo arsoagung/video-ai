@@ -1021,3 +1021,35 @@ export const Vessel: React.FC<P & { w?: number; h?: number }> = ({ w = 1000, h =
     <rect x={-w / 2 + 70} y={-h / 2 + 34} width={w * 0.5} height={14} rx={7} fill="#fff" opacity={0.14} />
   </G>
 );
+
+// Kalender sobek per bulan. month = nama bulan di halaman atas (mis. 'JAN'), next = bulan di halaman bawah (muncul setelah sobek).
+// tear 0..1 = halaman atas terkelupas dari sudut kiri atas lalu jatuh dan memudar. Ukuran nominal sama dengan Calendar (260 x 220).
+export const TearCalendar: React.FC<P & { month?: string; next?: string; tear?: number }> = ({ month = 'JAN', next = 'FEB', tear = 0, ...p }) => {
+  const page = (m: string) => (
+    <>
+      <rect x={-130} y={-110} width={260} height={220} rx={26} fill={LIB_COL.light} />
+      <path d="M -130 -84 A 26 26 0 0 1 -104 -110 H 104 A 26 26 0 0 1 130 -84 V -36 H -130 Z" fill={LIB_COL.bad} />
+      <text x={0} y={-56} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={46} letterSpacing={4} fill="#fff">
+        {m}
+      </text>
+      {Array.from({ length: 28 }, (_, i) => (
+        <circle key={i} cx={-96 + (i % 7) * 32} cy={-4 + Math.floor(i / 7) * 30} r={6} fill={LIB_COL.track} />
+      ))}
+    </>
+  );
+  const k = Math.max(0, Math.min(1, tear));
+  const e = k * k;
+  return (
+    <G {...p}>
+      <g>{page(next)}</g>
+      {k < 0.999 && (
+        <g transform={`translate(${-130 + e * 40} ${-110 + e * 520}) rotate(${-e * 38}) translate(130 110)`} opacity={1 - Math.max(0, (k - 0.55) / 0.45)}>
+          {page(month)}
+          <polygon points="-130,110 -105,98 -80,112 -55,98 -30,112 -5,98 20,112 45,98 70,112 95,98 130,110 130,118 -130,118" fill={LIB_COL.track} opacity={0.0} />
+        </g>
+      )}
+      <rect x={-80} y={-126} width={14} height={34} rx={7} fill={LIB_COL.ink} />
+      <rect x={66} y={-126} width={14} height={34} rx={7} fill={LIB_COL.ink} />
+    </G>
+  );
+};
