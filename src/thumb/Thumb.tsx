@@ -4,7 +4,7 @@ import { FONT } from '../Board';
 import { FlatCell, FlatVirus, Figure, SHAPE_COL } from '../shared/shapes';
 import { Glass, VDot, WATER_CLEAR } from '../ep5/shapes5';
 import { Actor, ActorSide, POSES_FRONT } from '../shared/actor';
-import { BodyLens, Calendar, Capsule, Clock, CrossBadge, Group, LineChart, Person, TestKit, Document, Clinic, Tablet, PersonPose, Heart, Mosquito, Seed, Home } from '../shared/library';
+import { BodyLens, Calendar, Capsule, Clock, CrossBadge, Group, LineChart, Person, TestKit, Document, Clinic, Tablet, PersonPose, Heart, Mosquito, Seed, Home, PointHand } from '../shared/library';
 
 // Thumbnail 9:16 (1080x1920) untuk "Apa bedanya HIV dan AIDS?". Tokoh dari src/shared/shapes.tsx, logo asli.
 export const THUMB_W = 1080;
@@ -447,7 +447,7 @@ export const ThumbS1E11: React.FC = () => (
 );
 
 // Judul: "Yang paling menyakitkan kadang bukan virusnya, tapi stigma." (S2E1, tema biru = pembuka video).
-// Karakter modular: tokoh biru dengan virus kecil di dada; sekelompok orang (kuning, teal, pink) di seberang membelakangi (menjauh), pill "stigma".
+// Karakter modular: tokoh biru dengan virus kecil di dada; tangan menuding dari seberang (stigma), pill "stigma".
 export const ThumbS2E1: React.FC = () => (
   <ThumbFrame
     theme="biru"
@@ -469,9 +469,8 @@ export const ThumbS2E1: React.FC = () => (
     <Svg>
       <Actor cx={290} cy={1700 - 354 * 0.9} s={0.9} role="blue" pose={{ head: 12, lean: 4 }} />
       <BodyLens cx={290} cy={1700 - 354 * 0.9 - 120 * 0.9} s={1.6} />
-      {(['yellow', 'teal', 'pink'] as const).map((r, i) => (
-        <ActorSide key={i} cx={650 + i * 130} cy={1700 - 354 * (0.62 - i * 0.04)} s={0.62 - i * 0.04} role={r} pose={{ head: 10, lean: 4 }} />
-      ))}
+      <PointHand cx={760} cy={1250} s={2.0} />
+      <PointHand cx={820} cy={1440} s={2.0} />
     </Svg>
     <Pill cx={540} cy={1790} text="stigma" bg="#EAF2FB" fg="#12304F" size={52} />
   </ThumbFrame>

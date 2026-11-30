@@ -468,7 +468,7 @@ const Scene7: React.FC<{ t: number }> = ({ t }) => {
   const R = { x: X + 60, y: cy + 10 };
   // minum: BIBIR GELAS (sisi atas) menempel ke bibir; gelas miring ke arah muka, tangan memegang badan gelas
   const lips = sideW(X, cy, S, 1, 4, 72, -276);
-  const th = (32 * Math.PI) / 180;
+  const th = (-32 * Math.PI) / 180; // miring ke arah jam 10 (bibir gelas di kiri-atas, menuju mulut)
   const gMouth = { x: lips.x - 48 * Math.sin(th), y: lips.y + 48 * Math.cos(th) };
   const hDrink = { x: gMouth.x - 6, y: gMouth.y - 4 };
   const hand = kfPath(ph, [[0, R], [0.16, Bt], [0.28, Bt], [0.48, mouth], [0.56, mouth], [0.68, Gt], [0.74, Gt], [0.86, hDrink], [0.91, hDrink], [0.97, Gt], [1, R]]);
@@ -477,7 +477,7 @@ const Scene7: React.FC<{ t: number }> = ({ t }) => {
   const pose: SidePose = { ...base, armN: ikSide(X, GROUND, S, base, 1, false, hand) };
   const holdGlass = ph > 0.74 && ph < 0.97;
   const glassPos = holdGlass ? { x: hand.x + 6, y: hand.y + 4 } : g0;
-  const tilt = 32 * (seg(ph, 0.82, 0.87) - seg(ph, 0.91, 0.95));
+  const tilt = -32 * (seg(ph, 0.82, 0.87) - seg(ph, 0.91, 0.95));
   const water = ph < 0.86 ? 0.85 : 0.5;
   const pillVis = ph > 0.26 && ph < 0.54;
   const hp = hand;
