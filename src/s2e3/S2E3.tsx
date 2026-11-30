@@ -5,7 +5,7 @@ import { ez, lerp, win, out3, sine, back, in3 } from '../motion';
 import * as L from '../shared/library';
 import { LIB_COL } from '../shared/library';
 import { FlatVirus, FlatCell, SHAPE_COL } from '../shared/shapes';
-import { Actor, ActorSide, Chair, POSES_FRONT, POSES_SIDE, NEUTRAL, NEUTRAL_SIDE } from '../shared/actor';
+import { Actor, ActorSide, POSES_FRONT, POSES_SIDE, NEUTRAL, NEUTRAL_SIDE } from '../shared/actor';
 import type { ActorRole, Pose, SidePose } from '../shared/actor';
 import { CUES, CLOSE, SCENE_T, SEGS, T, CL, EP_DUR } from './timeline';
 
@@ -334,12 +334,13 @@ const Scene6: React.FC<{ t: number }> = ({ t }) => {
   const me = pr(t, s6 - 0.2, s6 + 0.3, back);
   const clk = pr(t, s6 + 0.05, s6 + 0.55, back);
   const spin = pr(t, s6 + 0.1, c1 + 0.1, in3);
+  const turns = spin * 2.5; // jarum panjang berputar makin cepat, berhenti saat ikon jeda
   const pause = pr(t, c1 + 0.1, c1 + 0.6, back);
   const breathe = 1 + 0.03 * Math.sin(Math.max(0, t - c1) * 3.2);
   return (
     <>
       <Fr x={300} gy={GY + 6} h={H * me * breathe} role="blue" op={me} pose={mixF({}, POSES_FRONT.tanganDiDada, pr(t, s6 + 0.3, c1 + 0.3))} />
-      <L.Clock cx={770} cy={850} s={1.7 * clk} op={clk} frac={spin} hour={3} />
+      <L.Clock cx={770} cy={850} s={1.7 * clk} op={clk} frac={turns % 1} minute={turns} hour={3} />
       <g transform={`translate(770 1180) scale(${pause})`} opacity={pause}>
         <circle r={78} fill="#72E3D3" />
         <rect x={-30} y={-34} width={20} height={68} rx={8} fill="#173A5E" />
@@ -349,24 +350,51 @@ const Scene6: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-// ---- Adegan 7 (kalimat 7): tidak semua harus diputuskan hari ini: kamu duduk tenang di kursi, jalan panjang berliku di depan digambar samar (tidak perlu dilalui sekarang), napas lega + hati
+// ---- Adegan 7 (kalimat 7): tidak semua harus diputuskan hari ini: kamu duduk tenang di tepi kasur kamar (pantat menempel kasur), di jendela matahari terbit menandai "hari ini", hati lega
 const Scene7: React.FC<{ t: number }> = ({ t }) => {
   const s7 = T(7);
   const me = pr(t, s7 - 0.2, s7 + 0.3, back);
-  const road = pr(t, s7 + 0.4, s7 + 2.4, sine);
+  const room = pr(t, s7 - 0.15, s7 + 0.4, back);
+  const rise = pr(t, s7 + 0.6, s7 + 2.5, sine);
   const relax = pr(t, s7 + 2.2, s7 + 2.8, back);
   const breathe = 1 + Math.sin(t * 2.2) * 0.012 * relax;
-  const sit = mixS(POSES_SIDE.berdiri, POSES_SIDE.duduk, pr(t, s7 + 0.1, s7 + 0.6, sine));
-  const d = 'M 560 1200 C 760 1170 980 1130 760 1060 C 560 1000 880 940 800 880 C 740 840 700 820 760 790';
+  const sitK = pr(t, s7 + 0.1, s7 + 0.6, sine);
+  const sit = mixS(POSES_SIDE.berdiri, POSES_SIDE.duduk, sitK);
+  const SEAT = 1056; // permukaan kasur = tinggi duduk
+  const sunY = lerp(990, 790, rise);
   return (
     <>
-      <path d={d} fill="none" stroke="#3C6AA3" strokeWidth={96} strokeLinecap="round" opacity={0.55 * road} pathLength={1} strokeDasharray={`${road} 1`} />
-      <path d={d} fill="none" stroke="#EAF2FB" strokeWidth={8} strokeLinecap="round" opacity={0.7 * road} pathLength={1} strokeDasharray={`${0.02} 0.04`} strokeDashoffset={0} style={{ clipPath: undefined }} />
-      <g opacity={me}>
-        <Chair cx={290} cy={GY - 204} s={1.2} />
+      <g opacity={room}>
+        {/* jendela */}
+        <rect x={596} y={534} width={328} height={428} rx={30} fill="#F5F9FF" />
+        <clipPath id="win7"><rect x={618} y={556} width={284} height={384} rx={18} /></clipPath>
+        <g clipPath="url(#win7)">
+          <rect x={618} y={556} width={284} height={384} fill="#27406F" />
+          <rect x={618} y={lerp(900, 640, rise)} width={284} height={400} fill="#F7B27A" opacity={0.85 * rise} />
+          <rect x={618} y={lerp(930, 760, rise)} width={284} height={300} fill="#FFD9A0" opacity={0.8 * rise} />
+          <g transform={`translate(760 ${sunY})`}>
+            {Array.from({ length: 10 }, (_, i) => (
+              <line key={i} x1={Math.cos((i / 10) * Math.PI * 2) * 74} y1={Math.sin((i / 10) * Math.PI * 2) * 74} x2={Math.cos((i / 10) * Math.PI * 2) * 100} y2={Math.sin((i / 10) * Math.PI * 2) * 100} stroke="#FFE08A" strokeWidth={9} strokeLinecap="round" opacity={rise} />
+            ))}
+            <circle r={58} fill="#FFD25A" />
+          </g>
+          <rect x={618} y={930} width={284} height={20} fill="#1B2E52" />
+        </g>
+        <rect x={753} y={556} width={14} height={384} fill="#F5F9FF" />
+        <rect x={618} y={742} width={284} height={14} fill="#F5F9FF" />
+        <rect x={580} y={950} width={360} height={26} rx={13} fill="#DCE8F7" />
+        {/* kasur */}
+        <rect x={40} y={940} width={44} height={260} rx={16} fill="#8A6A4F" />
+        <rect x={40} y={1130} width={440} height={36} rx={14} fill="#8A6A4F" />
+        <rect x={76} y={1165} width={26} height={35} rx={8} fill="#6E523B" />
+        <rect x={446} y={1165} width={26} height={35} rx={8} fill="#6E523B" />
+        <rect x={62} y={SEAT} width={420} height={80} rx={26} fill="#E9EFF8" />
+        <rect x={62} y={SEAT + 50} width={420} height={32} rx={14} fill="#B9C9E2" />
+        <rect x={90} y={SEAT - 70} width={130} height={62} rx={28} fill="#FFFFFF" />
+        <rect x={86} y={SEAT - 4} width={150} height={20} rx={10} fill="#8FBDF7" opacity={0.0} />
       </g>
-      <Sd x={290} gy={GY} h={H * me * breathe} role="blue" op={me} pose={sit} />
-      <L.Heart cx={290} cy={640} s={0.55 * relax} op={relax} color="#7ED6A8" />
+      <Sd x={300} gy={GY + 110 * sitK} h={H * me * breathe} role="blue" op={me} pose={sit} />
+      <L.Heart cx={300} cy={640} s={0.55 * relax} op={relax} color="#7ED6A8" />
     </>
   );
 };
@@ -790,3 +818,5 @@ export const S2E3Full: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+export const PREVIEW = { Scene6, Scene7, SceneWrap, gradAt, T, CL };

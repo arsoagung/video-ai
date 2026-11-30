@@ -360,12 +360,15 @@ export const PercentBars: React.FC<P & { w?: number; items: { label: string; pct
 );
 
 // Jam dengan busur kemajuan. hour 0..12 menentukan jarum pendek, frac 0..1 = busur terisi (mis. 72 jam).
-export const Clock: React.FC<P & { frac?: number; hour?: number }> = ({ frac = 0.5, hour = 3, ...p }) => {
+export const Clock: React.FC<P & { frac?: number; hour?: number; minute?: number }> = ({ frac = 0.5, hour = 3, minute, ...p }) => {
   const R = 100;
   const a = -Math.PI / 2;
   const e = a + frac * Math.PI * 2;
   const large = frac > 0.5 ? 1 : 0;
   const ha = (hour / 12) * Math.PI * 2 - Math.PI / 2;
+  // minute (opsional) = putaran jarum panjang (boleh > 1); jarum pendek ikut 1/12 putaran
+  const ma = minute === undefined ? -Math.PI / 2 : -Math.PI / 2 + minute * Math.PI * 2;
+  const ha2 = minute === undefined ? ha : ha + (minute / 12) * Math.PI * 2;
   return (
     <G {...p}>
       <circle r={R} fill={LIB_COL.light} />
@@ -377,8 +380,8 @@ export const Clock: React.FC<P & { frac?: number; hour?: number }> = ({ frac = 0
         const t = (i / 12) * Math.PI * 2;
         return <line key={i} x1={Math.cos(t) * 78} y1={Math.sin(t) * 78} x2={Math.cos(t) * 90} y2={Math.sin(t) * 90} stroke={LIB_COL.ink} strokeOpacity={0.5} strokeWidth={6} strokeLinecap="round" />;
       })}
-      <line x1={0} y1={0} x2={Math.cos(ha) * 46} y2={Math.sin(ha) * 46} stroke={LIB_COL.ink} strokeWidth={10} strokeLinecap="round" />
-      <line x1={0} y1={0} x2={0} y2={-70} stroke={LIB_COL.ink} strokeWidth={7} strokeLinecap="round" />
+      <line x1={0} y1={0} x2={Math.cos(ha2) * 46} y2={Math.sin(ha2) * 46} stroke={LIB_COL.ink} strokeWidth={10} strokeLinecap="round" />
+      <line x1={0} y1={0} x2={Math.cos(ma) * 70} y2={Math.sin(ma) * 70} stroke={LIB_COL.ink} strokeWidth={7} strokeLinecap="round" />
       <circle r={9} fill={LIB_COL.ink} />
     </G>
   );
