@@ -5,7 +5,9 @@ import { ez, lerp, win, out3, sine, back, in3 } from '../motion';
 import * as L from '../shared/library';
 import { LIB_COL } from '../shared/library';
 import { FlatVirus, FlatCell, SHAPE_COL } from '../shared/shapes';
-import { CUES, CLOSE, SCENE_T, T, CL, EP_DUR } from './timeline';
+import { Actor, ActorSide, Chair, POSES_FRONT, POSES_SIDE, NEUTRAL, NEUTRAL_SIDE } from '../shared/actor';
+import type { ActorRole, Pose, SidePose } from '../shared/actor';
+import { CUES, CLOSE, SCENE_T, SEGS, T, CL, EP_DUR } from './timeline';
 
 export const S2E3_FRAMES = Math.ceil(EP_DUR * FPS);
 
@@ -119,11 +121,11 @@ const PillBox: React.FC<{ x: number; y: number; text: string; k: KK; size?: numb
 };
 
 // legenda kontekstual (hanya visual abstrak): pill kecil di y=250, titik warna + label, maks 3 item
-const LegendBox: React.FC<{ t: number; a: number; b: number; items: [string, string][] }> = ({ t, a, b, items }) => {
+const LegendBox: React.FC<{ t: number; a: number; b: number; items: [string, string][]; top?: number }> = ({ t, a, b, items, top = 250 }) => {
   const k = win(t, a, b, 0.5);
   if (k < 0.01) return null;
   return (
-    <div style={{ position: 'absolute', top: 250, width: '100%', display: 'flex', justifyContent: 'center', opacity: 0.92 * k }}>
+    <div style={{ position: 'absolute', top, width: '100%', display: 'flex', justifyContent: 'center', opacity: 0.92 * k }}>
       <div style={{ display: 'flex', gap: 34, background: 'rgba(8,24,46,0.38)', borderRadius: 999, padding: '12px 30px', fontFamily: FONT, fontWeight: 600, fontSize: 28, color: '#EAF2FB' }}>
         {items.map(([c, label]) => (
           <span key={label} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -157,6 +159,38 @@ const Sub: React.FC<{ text: string }> = ({ text }) => (
 
 
 
+// =============== tokoh: HANYA karakter modular resmi (src/shared/actor.tsx). Gerak = interpolasi sudut sendi per frame. ===============
+type J3 = [number, number, number];
+const mj = (a: J3, b: J3, k: number): J3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+const mixS = (a: SidePose, b: SidePose, k: number): SidePose => {
+  const A = { ...NEUTRAL_SIDE, ...a }, B = { ...NEUTRAL_SIDE, ...b };
+  return { lean: lerp(A.lean, B.lean, k), head: lerp(A.head, B.head, k), armN: mj(A.armN, B.armN, k), armF: mj(A.armF, B.armF, k), legN: mj(A.legN, B.legN, k), legF: mj(A.legF, B.legF, k) };
+};
+const mixF = (a: Pose, b: Pose, k: number): Pose => {
+  const A = { ...NEUTRAL, ...a }, B = { ...NEUTRAL, ...b };
+  return { lean: lerp(A.lean, B.lean, k), head: lerp(A.head, B.head, k), armL: mj(A.armL, B.armL, k), armR: mj(A.armR, B.armR, k), legL: mj(A.legL, B.legL, k), legR: mj(A.legR, B.legR, k) };
+};
+const JALAN_B: SidePose = { legN: POSES_SIDE.jalan.legF, legF: POSES_SIDE.jalan.legN, armN: POSES_SIDE.jalan.armF, armF: POSES_SIDE.jalan.armN, lean: 4 };
+const jalan = (ph: number) => mixS(POSES_SIDE.jalan, JALAN_B, (Math.sin(ph) + 1) / 2);
+const cyOf = (gy: number, s: number) => gy - 354 * s;
+// tampak depan; h = tinggi kira-kira dalam px (tinggi nominal karakter 720)
+const Fr: React.FC<{ x: number; gy: number; h: number; role: ActorRole; pose?: Pose; op?: number; rot?: number }> = ({ x, gy, h, role, pose, op = 1, rot = 0 }) => {
+  const sc = h / 720;
+  return op < 0.005 || sc < 0.01 ? null : <Actor cx={x} cy={cyOf(gy, sc)} s={sc} role={role} pose={pose} op={op} rot={rot} />;
+};
+// tampak samping; face = -1 menghadap kiri
+const Sd: React.FC<{ x: number; gy: number; h: number; role: ActorRole; pose?: SidePose; face?: 1 | -1; op?: number }> = ({ x, gy, h, role, pose, face = 1, op = 1 }) => {
+  const sc = h / 720;
+  if (op < 0.005 || sc < 0.01) return null;
+  return (
+    <g transform={face === -1 ? `translate(${2 * x} 0) scale(-1 1)` : undefined}>
+      <ActorSide cx={x} cy={cyOf(gy, sc)} s={sc} role={role} pose={pose} op={op} />
+    </g>
+  );
+};
+const GY = 1200; // garis tanah
+const H = 480; // tinggi tokoh utama
+
 const KAMU = '#B9A2F5'; // tokoh "kamu" (peran sama sepanjang episode)
 const PAS = '#7ED6A8'; // pasangan
 const GRP = ['#F4D77E', '#7ED6A8', '#8FBDF7'];
@@ -164,10 +198,19 @@ const Virus: React.FC<{ x: number; y: number; r: number; dim?: number; t: number
   r < 2 || dim < 0.01 ? null : <FlatVirus cx={x} cy={y} r={r} dim={dim} rot={t * 5 + seed * 40} />;
 const pr = (t: number, a: number, b: number, e: (x: number) => number = out3) => ez(t, a, b, e);
 
+// Adegan yang tokohnya berdiri di tanah (relevan dengan narasi) memakai lantai gelap (aturan README): kaki di GROUND 1440, isi diskalakan 1,1 dari titik tanah.
+const GROUND = 1440;
+const FLOOR_SCENES = new Set([0, 2, 3, 4, 5, 6, 7, 8, 9, 10]); // indeks 0-based: adegan 1,3,4,5,6,7,8,9,10,11
 const SceneWrap: React.FC<{ i: number; t: number; children: React.ReactNode }> = ({ i, t, children }) => {
   const o = win(t, SCENE_T[i], SCENE_T[i + 1] + 0.25, 0.45);
   if (o < 0.005) return null;
-  return <g opacity={o}>{children}</g>;
+  if (!FLOOR_SCENES.has(i)) return <g opacity={o}>{children}</g>;
+  return (
+    <g opacity={o}>
+      <rect x={-200} y={GROUND} width={1480} height={700} fill="#030E26" opacity={0.34} />
+      <g transform={`translate(540 ${GROUND}) scale(1.1) translate(-540 -1200)`}>{children}</g>
+    </g>
+  );
 };
 
 // ---------------- gelombang (ombak/laut): dipakai adegan 2, 3, 12 ----------------
@@ -189,20 +232,18 @@ const Tear: React.FC<{ x: number; y: number; s?: number; op?: number }> = ({ x, 
   <path d="M 0 -26 C 14 -4 20 6 20 14 A 20 20 0 0 1 -20 14 C -20 6 -14 -4 0 -26 Z" fill="#8FBDF7" opacity={op} transform={`translate(${x} ${y}) scale(${s})`} />
 );
 
-// ---- Adegan 1 (kalimat 1): dokter menyampaikan diagnosis HIV; kertas hasil berpindah ke "kamu"
+// ---- Adegan 1 (kalimat 1): "kamu" berdiri membaca kertas hasil tes di tangan (kertas kecil, kepala menunduk); lalu kertas terangkat dan membesar jadi close-up HIV POSITIF
 const Scene1: React.FC<{ t: number }> = ({ t }) => {
   const s1 = T(1);
   const me = pr(t, s1 + 0.2, s1 + 0.9, back);
-  const dr = pr(t, s1 + 0.3, s1 + 1.0, back);
-  const bub = pr(t, s1 + 1.0, s1 + 1.5, back);
-  const mv = pr(t, s1 + 1.9, s1 + 3.3, sine);
-  const lean = pr(t, s1 + 3.2, s1 + 3.8, sine);
+  const rd = pr(t, s1 + 1.0, s1 + 1.8, sine);
+  const lift = pr(t, s1 + 2.4, s1 + 3.7, sine);
+  const hold: Pose = { armL: [24, -118, 0], armR: [24, -118, 0], head: 14 * rd, lean: 3 * rd };
+  const small = 0.34;
   return (
     <>
-      <L.Person cx={300} cy={1010} s={2.1 * me} op={me} color={KAMU} rot={-3 * lean} />
-      <L.Doctor cx={810} cy={1010} s={2.0 * dr} op={dr} />
-      <L.SpeechBubble cx={720} cy={690} s={0.95 * bub} op={bub} text="diagnosis HIV" w={440} tail="r" />
-      <L.Document cx={lerp(700, 460, mv)} cy={lerp(1010, 1060, mv) - 90 * Math.sin(mv * Math.PI)} s={0.9 * dr} op={dr} rot={lerp(-12, 6, mv)} />
+      <Fr x={540} gy={GY} h={H * me} role="blue" op={me * (1 - 0.7 * lift)} pose={hold} />
+      <L.LabReport cx={lerp(540, 540, lift)} cy={lerp(1005, 860, lift)} s={lerp(small, 1.15, lift) * me} op={me} rot={lerp(-6, 0, lift)} />
     </>
   );
 };
@@ -219,7 +260,7 @@ const Scene2: React.FC<{ t: number }> = ({ t }) => {
   const push = pr(t, s2 + 0.9, s2 + 2.0, sine);
   return (
     <>
-      <L.Person cx={lerp(540, 500, push)} cy={1010} s={2.1 * me} op={me} color={KAMU} rot={-9 * push} />
+      <Fr x={lerp(540, 500, push)} gy={GY} h={H * me} role="blue" op={me} rot={-9 * push} pose={mixF({}, POSES_FRONT.tanganDiDada, push)} />
       <Wave t={t} base={base} amp={22 + 18 * rise} bump={bump} bumpX={bx} />
     </>
   );
@@ -236,12 +277,15 @@ const Scene3: React.FC<{ t: number }> = ({ t }) => {
   const shake = pr(t, c1, c1 + 0.2) * (1 - pr(t, c2, c2 + 0.2)) * Math.sin(t * 46) * 7;
   const slump = pr(t, c2, c2 + 0.7, sine);
   const tearK = pr(t, c2 + 0.3, c2 + 1.3, in3);
+  const KAGET: Pose = { armL: [70, -20, 0], armR: [70, -20, 0], head: -6 };
+  const SEDIH: Pose = { head: 25, lean: 9, armL: [10, -20, 0], armR: [10, -20, 0] };
+  const poseKT = mixF(mixF(mixF({}, KAGET, pr(t, s3, s3 + 0.3)), POSES_FRONT.tanganDiDada, pr(t, c1, c1 + 0.3)), SEDIH, pr(t, c2, c2 + 0.5));
   return (
     <>
-      <L.Person cx={540 + shake} cy={1010 + 16 * slump - jump * (1 - b2)} s={2.1 * me} op={me} color={KAMU} rot={7 * slump} />
+      <Fr x={540 + shake} gy={GY + 16 * slump - jump * (1 - b2)} h={H * me} role="blue" op={me} pose={poseKT} />
       <L.SpeechBubble cx={270} cy={730} s={0.9 * b1} op={b1} text="!" w={150} tail="r" />
       <L.SpeechBubble cx={540} cy={610} s={0.9 * b2} op={b2} text="..." w={190} tail="l" />
-      <L.SpeechBubble cx={810} cy={730} s={0.9 * b3} op={b3} tail="l" w={170} />
+      <L.SpeechBubble cx={810} cy={730} s={0.9 * b3} op={b3} text=" " tail="l" w={170} />
       <Tear x={810} y={724} s={0.95 * b3} op={b3 * (1 - tearK)} />
       <Tear x={596 + 14 * slump} y={lerp(900, 1130, tearK)} s={0.8} op={tearK * (1 - pr(t, c2 + 1.3, c2 + 1.5))} />
     </>
@@ -258,31 +302,28 @@ const Scene4: React.FC<{ t: number }> = ({ t }) => {
   const link = pr(t, c1 + 0.9, c1 + 1.5, sine);
   return (
     <>
-      <L.Person cx={540} cy={1010} s={2.1 * me} op={me} color={KAMU} />
-      <L.Heart cx={540} cy={700} s={0.75 * hr * beat} op={hr} color="#7ED6A8" />
-      <L.Group cx={lerp(-160, 200, come)} cy={1040} s={1.0 * come} op={come} n={2} />
-      <L.Group cx={lerp(1240, 880, come)} cy={1040} s={1.0 * come} op={come} n={2} />
+      <Fr x={540} gy={GY} h={H * me} role="blue" op={me} pose={mixF({}, POSES_FRONT.tanganDiDada, hr)} />
+      <L.Heart cx={540} cy={640} s={0.75 * hr * beat} op={hr} color="#7ED6A8" />
+      <Fr x={lerp(-160, 150, come) - 5} gy={GY} h={300 * come} role="yellow" op={come} />
+      <Fr x={lerp(-160, 150, come) + 95} gy={GY} h={300 * come} role="teal" op={come} />
+      <Fr x={lerp(1240, 830, come) - 15} gy={GY} h={300 * come} role="teal" op={come} />
+      <Fr x={lerp(1240, 830, come) + 85} gy={GY} h={300 * come} role="yellow" op={come} />
       <line x1={300} y1={1150} x2={lerp(300, 410, link)} y2={1150} stroke="#EAF2FB" strokeWidth={10} strokeLinecap="round" strokeDasharray="4 20" opacity={0.85 * link} />
       <line x1={780} y1={1150} x2={lerp(780, 670, link)} y2={1150} stroke="#EAF2FB" strokeWidth={10} strokeLinecap="round" strokeDasharray="4 20" opacity={0.85 * link} />
     </>
   );
 };
 
-// ---- Adegan 5 (kalimat 5): "Lalu apa yang membantu?": tanda tanya besar, lalu empat batu pijakan muncul menuju ke depan
+// ---- Adegan 5 (kalimat 5): "Lalu apa yang membantu?": tanda tanya besar; empat kartu langkah muncul di atas (overlay Steps)
 const Scene5: React.FC<{ t: number }> = ({ t }) => {
   const s5 = T(5);
   const me = pr(t, s5 - 0.2, s5 + 0.3, back);
   const q = pr(t, s5 + 0.05, s5 + 0.5, back);
   const pulse = 1 + 0.06 * Math.sin((t - s5) * 7);
-  const stones: [number, number][] = [[600, 1200], [730, 1130], [860, 1060], [990, 990]];
   return (
     <>
-      <L.Person cx={300} cy={1010} s={2.0 * me} op={me} color={KAMU} rot={lerp(0, 4, q)} />
-      <L.SpeechBubble cx={470} cy={680} s={1.1 * q * pulse} op={q} text="?" w={240} tail="l" />
-      {stones.map(([x, y], i) => {
-        const k = pr(t, s5 + 0.55 + i * 0.22, s5 + 0.95 + i * 0.22, back);
-        return <ellipse key={i} cx={x} cy={y} rx={62 * k} ry={30 * k} fill="#EAF2FB" opacity={0.9 * k} />;
-      })}
+      <Fr x={540} gy={GY} h={H * me} role="blue" op={me} pose={mixF({}, POSES_FRONT.kepalaMiring, q)} />
+      <L.SpeechBubble cx={700} cy={640} s={1.1 * q * pulse} op={q} text="?" w={240} tail="l" />
     </>
   );
 };
@@ -297,7 +338,7 @@ const Scene6: React.FC<{ t: number }> = ({ t }) => {
   const breathe = 1 + 0.03 * Math.sin(Math.max(0, t - c1) * 3.2);
   return (
     <>
-      <L.Person cx={300} cy={1020} s={2.0 * me * breathe} op={me} color={KAMU} />
+      <Fr x={300} gy={GY + 6} h={H * me * breathe} role="blue" op={me} pose={mixF({}, POSES_FRONT.tanganDiDada, pr(t, s6 + 0.3, c1 + 0.3))} />
       <L.Clock cx={770} cy={850} s={1.7 * clk} op={clk} frac={spin} hour={3} />
       <g transform={`translate(770 1180) scale(${pause})`} opacity={pause}>
         <circle r={78} fill="#72E3D3" />
@@ -308,31 +349,29 @@ const Scene6: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-// ---- Adegan 7 (kalimat 7): tidak semua diputuskan hari ini: tiga kertas keputusan dipindah ke tanggal-tanggal nanti di kalender
+// ---- Adegan 7 (kalimat 7): tidak semua harus diputuskan hari ini: kamu duduk tenang di kursi, jalan panjang berliku di depan digambar samar (tidak perlu dilalui sekarang), napas lega + hati
 const Scene7: React.FC<{ t: number }> = ({ t }) => {
   const s7 = T(7);
   const me = pr(t, s7 - 0.2, s7 + 0.3, back);
-  const cal = pr(t, s7 + 0.05, s7 + 0.6, back);
-  const fly = [0, 1, 2].map((i) => pr(t, s7 + 0.6 + i * 0.5, s7 + 1.2 + i * 0.5, sine));
-  const marks = [16, 23, 30].filter((_, i) => fly[i] >= 0.99);
-  const relax = pr(t, s7 + 2.1, s7 + 2.6, back);
+  const road = pr(t, s7 + 0.4, s7 + 2.4, sine);
+  const relax = pr(t, s7 + 2.2, s7 + 2.8, back);
+  const breathe = 1 + Math.sin(t * 2.2) * 0.012 * relax;
+  const sit = mixS(POSES_SIDE.berdiri, POSES_SIDE.duduk, pr(t, s7 + 0.1, s7 + 0.6, sine));
+  const d = 'M 560 1200 C 760 1170 980 1130 760 1060 C 560 1000 880 940 800 880 C 740 840 700 820 760 790';
   return (
     <>
-      <L.Person cx={290} cy={1030} s={1.9 * me} op={me} color={KAMU} />
-      <L.Calendar cx={780} cy={900} s={1.6 * cal} op={cal} marks={marks} markColor="#72E3D3" />
-      {[0, 1, 2].map((i) => {
-        const k = fly[i];
-        const vis = pr(t, s7 + 0.1 + i * 0.1, s7 + 0.4 + i * 0.1) * (1 - 0.0) * (k < 0.99 ? 1 : 0);
-        return vis > 0.01 ? (
-          <L.Document key={i} cx={lerp(240 + i * 55, 700 + i * 40, k)} cy={lerp(700 + i * 40, 900, k) - 120 * Math.sin(k * Math.PI)} s={lerp(0.8, 0.4, k)} rot={lerp(-12 + i * 12, 0, k)} op={vis} />
-        ) : null;
-      })}
-      <L.Heart cx={290} cy={720} s={0.55 * relax} op={relax} color="#7ED6A8" />
+      <path d={d} fill="none" stroke="#3C6AA3" strokeWidth={96} strokeLinecap="round" opacity={0.55 * road} pathLength={1} strokeDasharray={`${road} 1`} />
+      <path d={d} fill="none" stroke="#EAF2FB" strokeWidth={8} strokeLinecap="round" opacity={0.7 * road} pathLength={1} strokeDasharray={`${0.02} 0.04`} strokeDashoffset={0} style={{ clipPath: undefined }} />
+      <g opacity={me}>
+        <Chair cx={290} cy={GY - 204} s={1.2} />
+      </g>
+      <Sd x={290} gy={GY} h={H * me * breathe} role="blue" op={me} pose={sit} />
+      <L.Heart cx={290} cy={640} s={0.55 * relax} op={relax} color="#7ED6A8" />
     </>
   );
 };
 
-// ---- Adegan 8 (kalimat 8): cari satu orang yang aman untuk bercerita: kamu mendekat ke satu orang, perisai aman, bubble cerita, hati
+// ---- Adegan 8 (kalimat 8): cari satu orang yang aman untuk bercerita: kamu mendekat ke satu orang; gelembung cerita dan perisai di atas, jauh dari kepala; hati
 const Scene8: React.FC<{ t: number }> = ({ t }) => {
   const s8 = T(8), c1 = CL(8, 1);
   const me = pr(t, s8 - 0.2, s8 + 0.3, back);
@@ -343,11 +382,11 @@ const Scene8: React.FC<{ t: number }> = ({ t }) => {
   const heart = pr(t, c1 + 1.9, c1 + 2.4, back);
   return (
     <>
-      <L.Person cx={lerp(260, 380, walk)} cy={1010} s={2.0 * me} op={me} color={KAMU} />
-      <L.Person cx={820} cy={1010} s={2.0 * fr} op={fr} color={PAS} />
-      <L.Shield cx={820} cy={690} s={0.9 * sh} op={sh} />
-      <L.SpeechBubble cx={400} cy={690} s={0.85 * talk} op={talk} text="..." w={190} tail="r" />
-      <L.Heart cx={600} cy={800} s={0.6 * heart} op={heart} color="#7ED6A8" />
+      <Sd x={lerp(260, 400, walk)} gy={GY} h={H * me} role="blue" op={me} pose={walk > 0.01 && walk < 0.99 ? jalan(t * 7) : POSES_SIDE.berdiri} />
+      <Sd x={820} gy={GY} h={H * fr} role="yellow" face={-1} op={fr} pose={{ armN: [lerp(4, 28, talk), 12, 0], head: 6 * talk }} />
+      <L.Shield cx={820} cy={600} s={0.85 * sh} op={sh} />
+      <L.SpeechBubble cx={390} cy={620} s={0.8 * talk} op={talk} text="..." w={190} tail="r" />
+      <L.Heart cx={620} cy={720} s={0.5 * heart} op={heart} color="#7ED6A8" />
     </>
   );
 };
@@ -361,8 +400,10 @@ const Scene9: React.FC<{ t: number }> = ({ t }) => {
   const join = pr(t, c1 + 1.3, c1 + 1.9, sine);
   return (
     <>
-      <L.Person cx={lerp(200, 330, join)} cy={1010} s={1.9 * me} op={me} color={KAMU} />
-      <L.Group cx={lerp(1300, 800, come)} cy={1030} s={1.15 * come} op={come} n={3} />
+      <Sd x={lerp(200, 330, join)} gy={GY} h={H * me} role="blue" op={me} pose={join > 0.01 && join < 0.99 ? jalan(t * 7) : POSES_SIDE.berdiri} />
+      {[-130, 0, 130].map((o, i) => (
+        <Sd key={i} x={lerp(1300, 800, come) + o} gy={GY} h={H * come} role={i === 1 ? 'yellow' : 'teal'} face={-1} op={come} pose={come > 0.01 && come < 0.99 ? jalan(t * 7 + i) : POSES_SIDE.berdiri} />
+      ))}
       <line x1={lerp(330, 420, join) + 90} y1={1160} x2={lerp(330, 420, join) + 90 + (560 - 90 - lerp(0, 90, join)) * link} y2={1160} stroke="#EAF2FB" strokeWidth={10} strokeLinecap="round" strokeDasharray="4 20" opacity={0.85 * link * (1 - join)} />
       <L.Heart cx={560} cy={760} s={0.6 * join} op={join} color="#7ED6A8" />
     </>
@@ -386,52 +427,65 @@ const Scene10: React.FC<{ t: number }> = ({ t }) => {
       <L.Document cx={dx} cy={dy} s={ds * doc} op={doc} kind="paper" />
       <L.Magnifier cx={dx + 90 * ds + sweep} cy={dy + 60 * ds} s={1.2 * ds / 1.7 * mg + 0.0} op={mg} />
       <L.CheckBadge cx={dx - 10} cy={dy - 10} s={0.5 * ds / 1.7 * ck} op={ck} />
-      <L.Embrace cx={560} cy={1100} s={2.0 * hug} op={hug} />
+      <Fr x={495} gy={1210} h={H * hug} role="blue" op={hug} pose={{ armR: [86, -8, 0], head: 8 }} />
+      <L.Heart cx={565} cy={690} s={0.55 * hug} op={hug} color="#7ED6A8" />
+      <Fr x={635} gy={1210} h={H * hug} role="teal" op={hug} pose={{ armL: [86, -8, 0], head: -8 }} />
       <L.Blister cx={880} cy={760} s={1.05 * bl} op={bl} taken={taken} />
     </>
   );
 };
 
-// ---- Adegan 11 (kalimat 11): mulai berobat bersama tenaga kesehatan: kamu melangkah ke klinik, dokter menyerahkan tablet ARV
+// ---- Adegan 11 (kalimat 11): mulai berobat bersama tenaga kesehatan: kamu mendekat ke dokter, dokter menyodorkan botol obat ARV, kamu menerimanya
 const Scene11: React.FC<{ t: number }> = ({ t }) => {
   const s11 = T(11), c1 = CL(11, 1);
   const me = pr(t, s11 - 0.2, s11 + 0.3, back);
   const step = pr(t, s11 + 0.2, c1 + 0.8, sine);
-  const cl = pr(t, s11 + 0.1, s11 + 0.7, back);
-  const dr = pr(t, c1 - 0.1, c1 + 0.5, back);
-  const hand = pr(t, c1 + 0.5, c1 + 1.5, sine);
-  const ok = pr(t, c1 + 1.6, c1 + 2.1, back);
+  const dr = pr(t, s11 + 0.1, s11 + 0.7, back);
+  const offer = pr(t, c1 + 0.2, c1 + 0.7) * (1 - pr(t, c1 + 1.5, c1 + 2.0));
+  const take = pr(t, c1 + 0.8, c1 + 1.2) ;
+  const draw = pr(t, c1 + 1.5, c1 + 2.0, sine);
+  const ok = pr(t, c1 + 1.8, c1 + 2.3, back);
+  const bx = 496;
+  const bottleOp = pr(t, c1 + 0.3, c1 + 0.6);
+  const bX = lerp(lerp(640, 640, take), bx + 108, draw);
+  const bY = lerp(890, 915, draw);
+  const meArm: SidePose = { armN: [lerp(4, 60, take) * (1 - 0.35 * draw), lerp(6, 20, take) + 55 * draw, 0] };
   return (
     <>
-      <L.Clinic cx={810} cy={650} s={1.0 * cl} op={cl} />
-      <L.Person cx={lerp(220, 360, step)} cy={1010} s={2.0 * me} op={me} color={KAMU} />
-      <L.Doctor cx={810} cy={1030} s={1.9 * dr} op={dr} />
-      {hand > 0.01 && hand < 0.99 && <L.Tablet cx={lerp(700, 480, hand)} cy={lerp(1000, 1010, hand) - 100 * Math.sin(hand * Math.PI)} s={0.9} rot={lerp(-30, 15, hand)} />}
-      <L.CheckBadge cx={360} cy={700} s={0.6 * ok} op={ok} />
+      <Sd x={lerp(220, bx, step)} gy={GY} h={H * me} role="blue" op={me} pose={step > 0.01 && step < 0.99 ? jalan(t * 7) : mixS(POSES_SIDE.berdiri, meArm, 1)} />
+      <Sd x={790} gy={GY + 10} h={H * dr} role="purple" face={-1} op={dr} pose={{ armN: [lerp(6, 60, offer), lerp(6, 20, offer), 0] }} />
+      {bottleOp > 0.01 && <L.PillBottle cx={bX} cy={bY} s={0.56} op={bottleOp} rot={lerp(0, -8, draw)} />}
+      <L.CheckBadge cx={bx} cy={680} s={0.6 * ok} op={ok} />
     </>
   );
 };
 
-// ---- Adegan 12 (kalimat 12): ombak pertama bukan seluruh laut: kamera menjauh, ombak besar mengecil jadi riak kecil di laut luas yang tenang, matahari terbit
+// ---- Adegan 12 (kalimat 12): ombak pertama bukan seluruh laut: satu foto berbingkai (ombak besar + kamu) mengecil, di belakangnya terbentang laut luas yang tenang dengan matahari terbit
 const Scene12: React.FC<{ t: number }> = ({ t }) => {
   const s12 = T(12);
-  const z = pr(t, s12 + 0.4, s12 + 2.0, sine);
-  const sea = pr(t, s12 + 1.1, s12 + 2.1, sine);
-  const sun = pr(t, s12 + 1.9, s12 + 2.7, back);
-  const k = lerp(1, 0.28, z);
   const me = pr(t, s12 - 0.2, s12 + 0.3, back);
-  const bottomScreen = lerp(1920, 1430, z);
-  const bottomWorld = 1090 + (bottomScreen - 1090) / k;
+  const z = pr(t, s12 + 0.5, s12 + 2.1, sine);
+  const sea = pr(t, s12 + 1.0, s12 + 2.1, sine);
+  const sun = pr(t, s12 + 1.9, s12 + 2.7, back);
+  const k = lerp(1, 0.42, z);
+  const fx = lerp(540, 285, z), fy = lerp(930, 690, z);
+  const bw = 880, bh = 1000;
   return (
     <>
-      <L.Sun cx={820} cy={lerp(1000, 740, sun)} s={1.3 * sun} op={sun} />
-      <g transform={`translate(540 1090) scale(${k}) translate(-540 -1090)`}>
-        <L.Person cx={440} cy={1010} s={2.1 * me} op={me} color={KAMU} rot={-9} />
-        <Wave t={t} base={1090} amp={16} bump={230} bumpX={540} bottom={bottomWorld} x0={-4000} x1={5000} wl={420} />
-      </g>
       <g opacity={sea}>
-        <Wave t={t} base={1230} amp={12} wl={420} speed={1.4} bottom={1430} x0={-60} x1={1140} />
-        <Wave t={t} base={1320} amp={10} wl={380} speed={1.1} bottom={1430} x0={-60} x1={1140} />
+        <L.Sun cx={820} cy={lerp(900, 640, sun)} s={1.3 * sun} op={sun} />
+        <Wave t={t} base={1010} amp={14} wl={420} speed={1.4} bottom={1430} x0={-60} x1={1140} />
+        <Wave t={t} base={1130} amp={12} wl={380} speed={1.1} bottom={1430} x0={-60} x1={1140} />
+        <Wave t={t} base={1250} amp={10} wl={340} speed={0.9} bottom={1430} x0={-60} x1={1140} />
+      </g>
+      <g transform={`translate(${fx} ${fy}) scale(${k})`} opacity={me}>
+        <rect x={-bw / 2 - 26} y={-bh / 2 - 26} width={bw + 52} height={bh + 52} rx={56} fill="#F5F9FF" />
+        <clipPath id="frame12"><rect x={-bw / 2} y={-bh / 2} width={bw} height={bh} rx={34} /></clipPath>
+        <g clipPath="url(#frame12)">
+          <rect x={-bw / 2} y={-bh / 2} width={bw} height={bh} fill="#16305A" />
+          <Fr x={0} gy={330} h={500} role="blue" pose={POSES_FRONT.tanganDiDada} rot={-6} />
+          <Wave t={t} base={150} amp={26} bump={230} bumpX={60} bottom={bh / 2} x0={-bw / 2 - 20} x1={bw / 2 + 20} wl={300} />
+        </g>
       </g>
     </>
   );
@@ -456,7 +510,7 @@ const Scene13: React.FC<{ t: number }> = ({ t }) => {
         const b = pr(t, c1 + 0.2 + it.d * 0.22, c1 + 0.7 + it.d * 0.22, back);
         return (
           <React.Fragment key={i}>
-            <L.Person cx={it.x} cy={it.y} s={0.74 * a} op={a} color={it.col} />
+            <Fr x={it.x} gy={it.y + 68} h={150 * a} role={(i + Math.floor(i / 7)) % 2 ? 'yellow' : 'teal'} op={a} />
             <L.Tablet cx={it.x + 52} cy={it.y - 44} s={0.4 * b} op={b} rot={-20} />
           </React.Fragment>
         );
@@ -468,10 +522,11 @@ const Scene13: React.FC<{ t: number }> = ({ t }) => {
 // ---- Adegan 14 (kalimat 14): buku: bab pertama = ombak; halaman terbalik menunjukkan bab lain (matahari, hati, rumah); tumpukan halaman menebal
 const PageGlyph: React.FC<{ k: number; gx: number; gy: number }> = ({ k, gx, gy }) => {
   if (k === 0) return (
-    <>
-      <clipPath id="pgclip"><rect x={gx - 130} y={gy - 100} width={260} height={230} rx={18} /></clipPath>
-      <g clipPath="url(#pgclip)"><path d={wavePath(gx - 140, gx + 140, gy + 40, 26, 120, 0.4, 0, gx, gy + 130)} fill="#5B97E0" /><path d={wavePath(gx - 140, gx + 140, gy + 10, 30, 130, 1.6, 0, gx, gy + 130)} fill="#8FBDF7" /></g>
-    </>
+    <g transform={`translate(${gx} ${gy})`}>
+      <text x={0} y={20} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={118} fill="#12304F">HIV</text>
+      <rect x={-112} y={48} width={224} height={62} rx={31} fill="#FF7A59" />
+      <text x={0} y={92} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={36} fill="#fff">POSITIF</text>
+    </g>
   );
   if (k === 1) return <L.Sun cx={gx} cy={gy} s={0.8} />;
   if (k === 2) return <L.Heart cx={gx} cy={gy} s={0.9} color="#7ED6A8" />;
@@ -503,17 +558,59 @@ const Scene14: React.FC<{ t: number }> = ({ t }) => {
       {!flipping && <g opacity={done === 0 ? pop : 1}><PageGlyph k={rightIdx} gx={gxR} gy={gy} /></g>}
       {flipping > 0 && <PageGlyph k={done + 2} gx={gxR} gy={gy} />}
       {flipping > 0 && (
-        <g transform={`scale(${sx} 1)`}>
-          <rect x={6} y={-215} width={324} height={420} rx={20} fill="#F5F9FF" />
-          <g transform={sx < 0 ? `translate(${2 * gxR} 0) scale(-1 1)` : undefined}><PageGlyph k={done + 1} gx={gxR} gy={gy} /></g>
-        </g>
+        <>
+          <rect x={sx > 0 ? 6 : -330} y={-215} width={324} height={420} rx={20} fill="#0B1E3A" opacity={0.2 * Math.sin(fk * Math.PI)} />
+          <g transform={`scale(${sx} 1)`}>
+            <rect x={6} y={-215} width={324} height={420} rx={20} fill={sx > 0 ? '#E9EFF8' : '#CBD7EA'} stroke="#9FB3D1" strokeWidth={3} />
+            <rect x={6} y={-215} width={324} height={420} rx={20} fill="#0B1E3A" opacity={0.16 * Math.sin(fk * Math.PI)} />
+            <g transform={sx < 0 ? `translate(${2 * gxR} 0) scale(-1 1)` : undefined}><PageGlyph k={done + 1} gx={gxR} gy={gy} /></g>
+          </g>
+        </>
       )}
     </g>
   );
 };
 
+// ---- langkah 1 sampai 4: kartu carousel yang bergeser; kartu aktif jelas, lainnya transparan (ukuran sama); muncul di adegan 5 sampai langkah 4 selesai ----
+const STEP_CARDS = [
+  { label: 'beri dirimu jeda', a: () => T(6), b: () => T(8) },
+  { label: 'satu orang yang aman', a: () => T(8), b: () => T(9) },
+  { label: 'sesama ODHIV', a: () => T(9), b: () => T(11) },
+  { label: 'tenaga kesehatan', a: () => T(11), b: () => SEGS[10].b + 0.2 },
+];
+const CARD_W = 720, CARD_H = 190, CARD_GAP = 40, CARD_TOP = 430;
+const Steps: React.FC<{ t: number }> = ({ t }) => {
+  const vis = ez(t, T(5) + 0.4, T(5) + 0.9, out3) * (1 - ez(t, T(12) - 0.15, T(12) + 0.3));
+  if (vis < 0.01) return null;
+  // posisi geser: indeks kartu yang berada di tengah
+  const pos = ez(t, STEP_CARDS[1].a() - 0.1, STEP_CARDS[1].a() + 0.5, sine) + ez(t, STEP_CARDS[2].a() - 0.1, STEP_CARDS[2].a() + 0.5, sine) + ez(t, STEP_CARDS[3].a() - 0.1, STEP_CARDS[3].a() + 0.5, sine);
+  return (
+    <div style={{ position: 'absolute', left: 0, top: CARD_TOP, width: 1080, height: CARD_H, opacity: vis, overflow: 'hidden' }}>
+      {STEP_CARDS.map((c, i) => {
+        const act = ez(t, c.a() - 0.1, c.a() + 0.4, sine) * (1 - ez(t, c.b() - 0.1, c.b() + 0.4, sine));
+        const done = t >= c.b() + 0.2;
+        const x = 540 - CARD_W / 2 + (i - pos) * (CARD_W + CARD_GAP);
+        return (
+          <div key={i} style={{ position: 'absolute', left: x, top: 0, width: CARD_W, height: CARD_H, borderRadius: 44, boxSizing: 'border-box', padding: '0 36px', display: 'flex', alignItems: 'center', gap: 28, fontFamily: FONT,
+            background: act > 0.02 ? `rgba(114,227,211,${0.22 + 0.78 * act})` : 'rgba(255,255,255,0.14)', boxShadow: act > 0.5 ? '0 14px 34px rgba(0,0,0,0.32)' : 'none', opacity: 0.45 + 0.55 * Math.max(act, 0) }}>
+            <div style={{ width: 96, height: 96, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 52,
+              background: act > 0.5 ? '#063F38' : done ? '#72E3D3' : 'rgba(255,255,255,0.28)', color: act > 0.5 ? '#72E3D3' : done ? '#063F38' : '#EAF2FB' }}>
+              {done && act < 0.5 ? (
+                <svg width={48} height={48} viewBox="0 0 26 26"><path d="M5 13.5 L10.5 19 L21 7.5" fill="none" stroke="#063F38" strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" /></svg>
+              ) : (
+                i + 1
+              )}
+            </div>
+            <div style={{ fontWeight: 800, fontSize: 42, lineHeight: 1.1, color: act > 0.5 ? '#063F38' : '#EAF2FB' }}>{c.label}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
 const PILLS: { a: number; b: number; text: string; k: KK; x: number; y: number; size?: number }[] = [
-  { a: CL(9, 1) + 1.5, b: T(10) + 0.15, text: 'orang dengan HIV', k: 'neutral', x: 540, y: 1330, size: 44 },
+  { a: CL(9, 1) + 1.5, b: T(10) + 0.15, text: 'orang dengan HIV', k: 'neutral', x: 540, y: 850, size: 44 },
   { a: CL(13, 1) + 2.3, b: T(14) + 0.15, text: 'lebih dari 250 ribu', k: 'arv', x: 540, y: 1385, size: 46 },
 ];
 const Pills: React.FC<{ t: number }> = ({ t }) => (
@@ -678,7 +775,8 @@ export const S2E3Full: React.FC = () => {
             ))}
           </svg>
           <Pills t={t} />
-          <LegendBox t={t} a={T(10) + 3.9} b={T(11) - 0.2} items={[['#FFA27B', 'Obat ARV']]} />
+          <Steps t={t} />
+          <LegendBox t={t} a={T(10) + 3.9} b={T(11) - 0.2} items={[['#FFA27B', 'Obat ARV']]} top={650} />
           <LegendBox t={t} a={CL(13, 1) + 0.5} b={CL(13, 1) + 4.8} items={[['#FFA27B', 'Obat ARV']]} />
         </AbsoluteFill>
       )}
