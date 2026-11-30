@@ -315,7 +315,7 @@ const Scene1: React.FC<{ t: number }> = ({ t }) => {
       {[[170, 500, 'l'], [340, 410, 'r'], [490, 510, 'r']].map(([x, y, tl], i) => (
         <L.SpeechBubble key={i} cx={x as number} cy={y as number} s={0.8 * q[i]} op={q[i]} text="?" w={140} tail={tl as 'l' | 'r'} />
       ))}
-      <L.Clinic cx={880} cy={420} s={0.9 * cl1} op={cl1} />
+      <L.Hospital cx={880} cy={420} s={0.66 * cl1} op={cl1} />
     </Stage>
   );
 };
@@ -351,7 +351,8 @@ const Scene2: React.FC<{ t: number }> = ({ t }) => {
   return (
     <>
       <Floor op={enter} />
-      <L.Calendar cx={820} cy={640} s={1.15 * enter} op={enter} marks={marks} markColor="#72E3D3" />
+      <L.Calendar cx={260} cy={640} s={1.15 * enter} op={enter} marks={marks} markColor="#72E3D3" />
+      <g transform="translate(1080 0) scale(-1 1)">
       <g opacity={enter}>
         <rect x={500} y={table} width={600} height={24} rx={12} fill="#D6E6F5" />
         <rect x={526} y={table + 24} width={20} height={GROUND - table - 24} rx={9} fill={LIB_COL.track} />
@@ -362,6 +363,7 @@ const Scene2: React.FC<{ t: number }> = ({ t }) => {
       <Hum x={X} gy={GROUND} s={S * enter} role="blue" pose={pose} op={enter} />
       {holdGlass && <L.Glass cx={glassPos.x} cy={glassPos.y} s={0.8 * enter} rot={tilt} fill={water} op={enter} />}
       {pillVis && <L.Tablet cx={hand.x + 16} cy={hand.y - 8} s={0.2} rot={-30} op={enter} />}
+      </g>
     </>
   );
 };
@@ -452,7 +454,7 @@ const Scene6: React.FC<{ t: number }> = ({ t }) => {
   const bl = pr(t, s8, s8 + 0.6, back) * (1 - pr(t, c1 - 0.3, c1 + 0.2));
   const hop = 1 + 0.08 * bump(t, s8 + 1.0, 0.5) + 0.08 * bump(t, s8 + 2.2, 0.5) + 0.08 * bump(t, s8 + 3.4, 0.5);
   const tube = pr(t, s8 + 1.2, s8 + 1.8, back) * (1 - pr(t, c1 - 0.3, c1 + 0.2));
-  const ok = pr(t, c1 - 1.6, c1 - 1.0, back) * (1 - pr(t, c1 - 0.3, c1 + 0.2));
+  const ok = pr(t, c1 - 1.0, c1 - 0.5, back) * (1 - pr(t, c1 - 0.3, c1 + 0.2));
   const pA = pr(t, c1, c1 + 0.6, back);
   const pB = pr(t, c1 + 0.2, c1 + 0.8, back);
   const arrow = pr(t, c1 + 0.7, c1 + 1.5, sine);
@@ -460,11 +462,23 @@ const Scene6: React.FC<{ t: number }> = ({ t }) => {
   const bl2 = pr(t, c2 - 0.1, c2 + 0.5, back);
   const hold = pr(t, c2 + 0.2, c2 + 0.8);
   const ss = 0.78;
+  const tS = s8 + 2.6, tE = c1 - 1.0;
+  const ly = lerp(790, 1050, cl((t - tS) / (tE - tS), 0, 1));
+  const mgS = pr(t, s8 + 2.1, s8 + 2.7, back) * (1 - pr(t, c1 - 0.3, c1 + 0.2));
+  const VY = [{ x: 760, y: 880 }, { x: 744, y: 965 }, { x: 778, y: 1040 }];
   return (
     <Stage op={Math.max(pA, 0)}>
       <L.PillBottle cx={300} cy={940} s={1.9 * bl * hop} op={bl} />
       <L.BloodTube cx={760} cy={920} s={1.4 * tube} op={tube} level={0.78} />
-      <Virus x={760} y={920} r={13 * tube} dim={0.9} t={t} />
+      {VY.map((v, i) => <Virus key={i} x={v.x} y={v.y} r={12 * tube * (1 - seg(ly, v.y - 75, v.y - 25))} dim={0.9} t={t} seed={i} />)}
+      <g opacity={mgS}>
+        <L.Magnifier cx={760} cy={ly} s={1.1 * mgS} />
+        <defs><clipPath id="lensB"><circle cx={760} cy={ly} r={92 * 1.1} /></clipPath></defs>
+        <g clipPath="url(#lensB)">
+          <rect x={660} y={ly - 110} width={200} height={220} fill={LIB_COL.blood} opacity={0.9} />
+          {VY.map((v, i) => <Virus key={i} x={760 + (v.x - 760) * 1.8} y={ly + (v.y - ly) * 1.8} r={21 * (1 - seg(ly, v.y - 75, v.y - 25))} dim={0.9} t={t} seed={i} />)}
+        </g>
+      </g>
       <L.CheckBadge cx={760} cy={1190} s={0.7 * ok} op={ok} />
       <Fr x={240} gy={GY} s={ss * pA} role="blue" op={pA} />
       <Virus x={240} y={GY - 494 * ss} r={28 * pA} t={t} />
@@ -510,7 +524,7 @@ const Scene8: React.FC<{ t: number }> = ({ t }) => {
   const cross = pr(t, c1 + 1.0, c1 + 1.6, back);
   return (
     <Stage op={me}>
-      <L.Clinic cx={260} cy={1060} s={1.55 * cl} op={cl} />
+      <L.Hospital cx={250} cy={1096} s={1.0 * cl} op={cl} />
       <Hum x={kx} gy={GY} s={S} role="blue" pose={kP} face={-1} op={me} />
       {fl > 0.01 && <L.PillBottle cx={lerp(430, hand.x - 20, fl)} cy={lerp(1130, hand.y - 10, fl) - 80 * Math.sin(fl * Math.PI)} s={0.5} />}
       <L.Coin cx={540} cy={640} s={0.85 * coin} op={coin} />
@@ -626,7 +640,7 @@ const Scene13: React.FC<{ t: number }> = ({ t }) => {
   return (
     <Stage op={me}>
       <Fr x={540} gy={GY} s={0.9 * me} role="blue" op={me} pose={kP} />
-      <L.Clinic cx={200} cy={720} s={1.1 * cl} op={cl} />
+      <L.Hospital cx={200} cy={720} s={0.72 * cl} op={cl} />
       <Fr x={870} gy={GY} s={0.85 * cl} role="purple" op={cl} />
       <L.PillBottle cx={lerp(360, 640, tb)} cy={lerp(820, 900, tb)} s={0.7} op={pr(t, s15 + 0.6, s15 + 0.9) * (1 - pr(t, c1 - 0.2, c1 + 0.2))} />
       <Fr x={lerp(-80, 214, near)} gy={GY - bob} s={0.9 * gr} role="yellow" hair="bun" op={gr} pose={aP} />
@@ -637,8 +651,8 @@ const Scene13: React.FC<{ t: number }> = ({ t }) => {
 };
 
 const PILLS: { a: number; b: number; text: string; k: KK; x: number; y: number; size?: number }[] = [
-  { a: CL(7, 1) + 2.2, b: T(8) - 0.2, text: 'tidak terdeteksi', k: 'neutral', x: 540, y: 1320, size: 44 },
-  { a: CL(8, 1) + 1.9, b: CL(8, 2) - 0.1, text: 'tidak menularkan', k: 'arv', x: 540, y: 1385, size: 46 },
+  { a: CL(7, 1) + 1.4, b: T(8) - 0.2, text: 'tidak terdeteksi', k: 'neutral', x: 540, y: 1320, size: 44 },
+  { a: CL(8, 1) + 0.5, b: CL(8, 2) + 1.7, text: 'tidak menularkan', k: 'arv', x: 540, y: 780, size: 46 },
   { a: CL(10, 1) + 1.0, b: T(11) - 0.2, text: 'ARV gratis', k: 'arv', x: 540, y: 1300, size: 46 },
 ];
 const Pills: React.FC<{ t: number }> = ({ t }) => (

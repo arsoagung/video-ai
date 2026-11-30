@@ -620,6 +620,48 @@ export const Clinic: React.FC<P> = (p) => (
   </G>
 );
 
+// Rumah sakit (gedung bertingkat dengan menara tengah, tanda palang merah, dua sayap, kanopi pintu). Lebar 464, tinggi 304; titik (0,0) = tengah, alas di y=156.
+// Salinan SVG mandiri: public/svg/rumah-sakit.svg (jaga keduanya tetap sama).
+export const Hospital: React.FC<P> = (p) => (
+  <G {...p}>
+    <rect x={-220} y={-20} width={130} height={170} rx={14} fill="#EAF2FB" />
+    <rect x={90} y={-20} width={130} height={170} rx={14} fill="#EAF2FB" />
+    <rect x={-228} y={-34} width={148} height={22} rx={9} fill="#2FB9A6" />
+    <rect x={80} y={-34} width={148} height={22} rx={9} fill="#2FB9A6" />
+    <rect x={-100} y={-130} width={200} height={280} rx={16} fill="#EAF2FB" />
+    <rect x={62} y={-130} width={38} height={280} rx={16} fill="#D5E4F4" />
+    <rect x={-112} y={-148} width={224} height={26} rx={11} fill="#2FB9A6" />
+    <rect x={-46} y={-118} width={92} height={74} rx={18} fill="#FF6B4D" />
+    <rect x={-8} y={-108} width={16} height={54} rx={5} fill="#fff" />
+    <rect x={-27} y={-89} width={54} height={16} rx={5} fill="#fff" />
+    <rect x={-80} y={-24} width={28} height={30} rx={7} fill="#DDEBFF" />
+    <rect x={-42} y={-24} width={28} height={30} rx={7} fill="#DDEBFF" />
+    <rect x={14} y={-24} width={28} height={30} rx={7} fill="#DDEBFF" />
+    <rect x={52} y={-24} width={28} height={30} rx={7} fill="#DDEBFF" />
+    <rect x={-80} y={24} width={28} height={30} rx={7} fill="#DDEBFF" />
+    <rect x={-42} y={24} width={28} height={30} rx={7} fill="#DDEBFF" />
+    <rect x={14} y={24} width={28} height={30} rx={7} fill="#DDEBFF" />
+    <rect x={52} y={24} width={28} height={30} rx={7} fill="#DDEBFF" />
+    <rect x={-206} y={6} width={40} height={34} rx={8} fill="#DDEBFF" />
+    <rect x={-206} y={66} width={40} height={34} rx={8} fill="#DDEBFF" />
+    <rect x={-154} y={6} width={40} height={34} rx={8} fill="#DDEBFF" />
+    <rect x={-154} y={66} width={40} height={34} rx={8} fill="#DDEBFF" />
+    <rect x={114} y={6} width={40} height={34} rx={8} fill="#DDEBFF" />
+    <rect x={114} y={66} width={40} height={34} rx={8} fill="#DDEBFF" />
+    <rect x={166} y={6} width={40} height={34} rx={8} fill="#DDEBFF" />
+    <rect x={166} y={66} width={40} height={34} rx={8} fill="#DDEBFF" />
+    <rect x={-206} y={112} width={40} height={26} rx={8} fill="#DDEBFF" />
+    <rect x={-154} y={112} width={40} height={26} rx={8} fill="#DDEBFF" />
+    <rect x={114} y={112} width={40} height={26} rx={8} fill="#DDEBFF" />
+    <rect x={166} y={112} width={40} height={26} rx={8} fill="#DDEBFF" />
+    <rect x={-58} y={62} width={116} height={14} rx={7} fill="#2FB9A6" />
+    <rect x={-36} y={76} width={72} height={74} rx={11} fill="#2A5A86" />
+    <rect x={-31} y={81} width={28} height={69} rx={8} fill="#DDEBFF" opacity={0.85} />
+    <rect x={3} y={81} width={28} height={69} rx={8} fill="#DDEBFF" opacity={0.85} />
+    <rect x={-232} y={142} width={464} height={14} rx={7} fill="#B3C7DC" />
+  </G>
+);
+
 // Gelembung ucap. dots = titik "..." bila tanpa teks; text opsional (pendek). tail 'l' | 'r'.
 export const SpeechBubble: React.FC<P & { text?: string; tail?: 'l' | 'r'; color?: string; w?: number }> = ({ text, tail = 'l', color = '#fff', w = 260, ...p }) => (
   <G {...p}>

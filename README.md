@@ -92,7 +92,7 @@ Selain `shapes.tsx`, semua objek di bawah ini WAJIB diimpor dari `src/shared/lib
 | Pose (S2E2) | `PersonPose(color, bow, lift)` (orang berpose: `bow` -1 lega .. 0 netral .. 1 tertunduk, `lift` 0..1 lengan terangkat; Person lama tidak diubah) |
 | Kalender sobek (S2E2) | `TearCalendar(month, next, tear)` (kalender dengan nama bulan; `tear` 0..1 = halaman atas terkelupas dari sudut kiri atas, jatuh, memudar, memperlihatkan bulan `next`; untuk hitungan bulan) |
 | Uang (analogi) | `Coin` (koin polos; dengan `CrossBadge` = gratis) |
-| Manusia & tempat | `Person(color, kid)`, `Group(n)`, `Heart`, `Hug`, `MotherBaby`, `Home`, `Clinic`, `SpeechBubble(text, tail, w)`, `Lock(open)`, `Document(kind: paper/card, stamp)` |
+| Manusia & tempat | `Person(color, kid)`, `Group(n)`, `Heart`, `Hug`, `MotherBaby`, `Home`, `Clinic`, `Hospital` (rumah sakit; juga `public/svg/rumah-sakit.svg`), `SpeechBubble(text, tail, w)`, `Lock(open)`, `Document(kind: paper/card, stamp)` |
 | Peran & pose (S2E1) | `Doctor(color)` (jas putih + stetoskop), `PointHand(flip)` (tangan menuding, menghakimi; menunjuk kiri, `flip` = menunjuk kanan), `Embrace(colorA, colorB, heart)` (dua orang saling merangkul), `BodyLens` (virus di dalam lensa bening di dada), `Tie(len, broken)` (ikatan manik, putus saat broken 0..1), `DiningTable(w)` (meja makan + piring + gelas), `Sun` (matahari pagi) |
 | Lengan & ruang (S2E1 alt) | `ArmReach(len, color)` (lengan menjangkau; `rot` = arah dari bahu), `Chair`, `DeskFront(w)` (meja konsultasi, digambar setelah orang agar terlihat duduk), `Vessel(w, h)` (pembuluh darah abstrak) |
 | Infeksi lain (S2E6) | `Microbe(color)` (kuman kapsul ungu muda dengan bintik dan bulu getar; untuk infeksi menular seksual lain/mikroba umum, BUKAN varian HIV) |
