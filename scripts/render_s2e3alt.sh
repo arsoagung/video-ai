@@ -1,5 +1,5 @@
 #!/bin/bash
-# Render S2E3AltFull (alternatif dengan karakter modular; memakai sync dan suara yang sama dengan S2E3)  (episode "Kalau hasil tes HIV positif, apa yang terjadi selanjutnya?", 2D flat penuh, 1080x1920, 30 fps, 1886 frame)
+# Render S2E3AltFull (alternatif dengan karakter modular; memakai sync dan suara yang sama dengan S2E3)  (episode "Kalau hasil tes HIV positif, apa yang terjadi selanjutnya?", 2D flat penuh, 1080x1920, 30 fps, 2006 frame)
 # dalam potongan berurutan, bisa dilanjut (potongan yang sudah ada dilewati), lalu gabung + audio loudnorm.
 # usage: bash scripts/render_s2e3.sh   (dari root repo; public/vo/S2E3.mp3 harus ada; suara disusun ulang ke out/S2E3alt/vo_synced.wav; BROWSER=path chrome jika perlu)
 cd "$(dirname "$0")/.."
@@ -11,7 +11,7 @@ node scripts/retime.mjs build S2E3 >> $LOG 2>&1 || { echo "retime build gagal"; 
 echo "start $(date)" >> $LOG
 [ -d out/bundlealt ] || npx remotion bundle src/index.ts --out-dir=out/bundlealt >> $LOG 2>&1
 i=0
-for rng in "0 449" "450 899" "900 1349" "1350 1799" "1800 1885"; do
+for rng in "0 449" "450 899" "900 1349" "1350 1799" "1800 2005"; do
   set -- $rng
   f=out/S2E3alt/c$i.mp4
   if [ ! -s "$f" ]; then

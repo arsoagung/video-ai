@@ -198,10 +198,19 @@ const Virus: React.FC<{ x: number; y: number; r: number; dim?: number; t: number
   r < 2 || dim < 0.01 ? null : <FlatVirus cx={x} cy={y} r={r} dim={dim} rot={t * 5 + seed * 40} />;
 const pr = (t: number, a: number, b: number, e: (x: number) => number = out3) => ez(t, a, b, e);
 
+// Adegan yang tokohnya berdiri di tanah (relevan dengan narasi) memakai lantai gelap (aturan README): kaki di GROUND 1440, isi diskalakan 1,1 dari titik tanah.
+const GROUND = 1440;
+const FLOOR_SCENES = new Set([0, 2, 3, 4, 5, 6, 7, 8, 9, 10]); // indeks 0-based: adegan 1,3,4,5,6,7,8,9,10,11
 const SceneWrap: React.FC<{ i: number; t: number; children: React.ReactNode }> = ({ i, t, children }) => {
   const o = win(t, SCENE_T[i], SCENE_T[i + 1] + 0.25, 0.45);
   if (o < 0.005) return null;
-  return <g opacity={o}>{children}</g>;
+  if (!FLOOR_SCENES.has(i)) return <g opacity={o}>{children}</g>;
+  return (
+    <g opacity={o}>
+      <rect x={-200} y={GROUND} width={1480} height={700} fill="#030E26" opacity={0.34} />
+      <g transform={`translate(540 ${GROUND}) scale(1.1) translate(-540 -1200)`}>{children}</g>
+    </g>
+  );
 };
 
 // ---------------- gelombang (ombak/laut): dipakai adegan 2, 3, 12 ----------------
@@ -223,17 +232,18 @@ const Tear: React.FC<{ x: number; y: number; s?: number; op?: number }> = ({ x, 
   <path d="M 0 -26 C 14 -4 20 6 20 14 A 20 20 0 0 1 -20 14 C -20 6 -14 -4 0 -26 Z" fill="#8FBDF7" opacity={op} transform={`translate(${x} ${y}) scale(${s})`} />
 );
 
-// ---- Adegan 1 (kalimat 1): "kamu" memegang kertas hasil tes (HIV POSITIF) sambil membaca; kamera mendekat ke kertas
+// ---- Adegan 1 (kalimat 1): "kamu" berdiri membaca kertas hasil tes di tangan (kertas kecil, kepala menunduk); lalu kertas terangkat dan membesar jadi close-up HIV POSITIF
 const Scene1: React.FC<{ t: number }> = ({ t }) => {
   const s1 = T(1);
   const me = pr(t, s1 + 0.2, s1 + 0.9, back);
   const rd = pr(t, s1 + 1.0, s1 + 1.8, sine);
-  const zoom = pr(t, s1 + 2.3, s1 + 3.5, sine);
-  const hold: Pose = { armL: [28, -105, 0], armR: [28, -105, 0], head: 12 * rd };
+  const lift = pr(t, s1 + 2.4, s1 + 3.7, sine);
+  const hold: Pose = { armL: [24, -118, 0], armR: [24, -118, 0], head: 14 * rd, lean: 3 * rd };
+  const small = 0.34;
   return (
     <>
-      <Fr x={540} gy={GY} h={H * me} role="blue" op={me * (1 - 0.72 * zoom)} pose={hold} />
-      <L.LabReport cx={lerp(540, 540, zoom)} cy={lerp(985, 880, zoom)} s={lerp(0.56, 1.3, zoom) * me} op={me} rot={lerp(-3, 0, zoom)} />
+      <Fr x={540} gy={GY} h={H * me} role="blue" op={me * (1 - 0.7 * lift)} pose={hold} />
+      <L.LabReport cx={lerp(540, 540, lift)} cy={lerp(1005, 860, lift)} s={lerp(small, 1.15, lift) * me} op={me} rot={lerp(-6, 0, lift)} />
     </>
   );
 };
@@ -569,33 +579,35 @@ const Scene14: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-// ---- kartu langkah 1 sampai 4 di atas layar: muncul di adegan 5, aktif sesuai kalimat Pertama sampai Keempat, tampil sampai langkah 4 selesai ----
+// ---- langkah 1 sampai 4 di atas layar sebagai 4 baris: baris aktif tinggi dan terang, baris lain tipis; muncul di adegan 5, bertahan sampai langkah 4 selesai ----
 const STEP_CARDS = [
   { label: 'beri dirimu jeda', a: () => T(6), b: () => T(8) },
   { label: 'satu orang yang aman', a: () => T(8), b: () => T(9) },
   { label: 'sesama ODHIV', a: () => T(9), b: () => T(11) },
-  { label: 'tenaga kesehatan', a: () => T(11), b: () => SEGS[10].b + 0.15 },
+  { label: 'tenaga kesehatan', a: () => T(11), b: () => SEGS[10].b + 0.2 },
 ];
 const Steps: React.FC<{ t: number }> = ({ t }) => {
   const vis = ez(t, T(5) + 0.4, T(5) + 0.9, out3) * (1 - ez(t, T(12) - 0.15, T(12) + 0.3));
   if (vis < 0.01) return null;
   return (
-    <div style={{ position: 'absolute', left: 0, top: 150, width: '100%', display: 'flex', justifyContent: 'center', gap: 12, opacity: vis }}>
+    <div style={{ position: 'absolute', left: 120, top: 150, width: 840, display: 'flex', flexDirection: 'column', gap: 10, opacity: vis }}>
       {STEP_CARDS.map((c, i) => {
         const pop = ez(t, T(5) + 0.5 + i * 0.15, T(5) + 0.9 + i * 0.15, back);
-        const active = t >= c.a() && t < c.b();
-        const done = t >= c.b();
+        const act = ez(t, c.a(), c.a() + 0.45, sine) * (1 - ez(t, c.b(), c.b() + 0.45, sine));
+        const done = t >= c.b() + 0.2;
+        const h = 50 + 66 * act;
         return (
-          <div key={i} style={{ width: 236, height: 118, borderRadius: 30, padding: '0 16px', display: 'flex', alignItems: 'center', gap: 12, boxSizing: 'border-box', fontFamily: FONT, transform: `scale(${(0.7 + 0.3 * pop) * (active ? 1.06 : 1)})`, opacity: pop,
-            background: active ? '#72E3D3' : done ? 'rgba(114,227,211,0.30)' : 'rgba(255,255,255,0.13)', boxShadow: active ? '0 10px 28px rgba(0,0,0,0.3)' : 'none' }}>
-            <div style={{ width: 46, height: 46, borderRadius: 23, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 28, background: active ? '#063F38' : done ? '#72E3D3' : 'rgba(255,255,255,0.28)', color: active ? '#72E3D3' : done ? '#063F38' : '#EAF2FB' }}>
-              {done ? (
-                <svg width={26} height={26} viewBox="0 0 26 26"><path d="M5 13.5 L10.5 19 L21 7.5" fill="none" stroke="#063F38" strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <div key={i} style={{ height: h, borderRadius: h / 2, padding: `0 ${14 + 12 * act}px`, display: 'flex', alignItems: 'center', gap: 14 + 6 * act, boxSizing: 'border-box', fontFamily: FONT, opacity: pop, transform: `scaleX(${0.85 + 0.15 * pop})`,
+            background: act > 0.5 ? '#72E3D3' : done ? 'rgba(114,227,211,0.28)' : 'rgba(255,255,255,0.12)', boxShadow: act > 0.5 ? '0 10px 28px rgba(0,0,0,0.3)' : 'none' }}>
+            <div style={{ width: 28 + 24 * act, height: 28 + 24 * act, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 20 + 12 * act,
+              background: act > 0.5 ? '#063F38' : done ? '#72E3D3' : 'rgba(255,255,255,0.26)', color: act > 0.5 ? '#72E3D3' : done ? '#063F38' : '#EAF2FB' }}>
+              {done && act < 0.5 ? (
+                <svg width={18} height={18} viewBox="0 0 26 26"><path d="M5 13.5 L10.5 19 L21 7.5" fill="none" stroke="#063F38" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" /></svg>
               ) : (
                 i + 1
               )}
             </div>
-            <div style={{ fontWeight: 800, fontSize: 25, lineHeight: 1.15, color: active ? '#063F38' : '#EAF2FB', opacity: active || done ? 1 : 0.8 }}>{c.label}</div>
+            <div style={{ fontWeight: 800, fontSize: 24 + 16 * act, lineHeight: 1.1, whiteSpace: 'nowrap', color: act > 0.5 ? '#063F38' : '#EAF2FB', opacity: 0.7 + 0.3 * Math.max(act, done ? 1 : 0) }}>{c.label}</div>
           </div>
         );
       })}
@@ -770,7 +782,7 @@ export const S2E3AltFull: React.FC = () => {
           </svg>
           <Pills t={t} />
           <Steps t={t} />
-          <LegendBox t={t} a={T(10) + 3.9} b={T(11) - 0.2} items={[['#FFA27B', 'Obat ARV']]} top={330} />
+          <LegendBox t={t} a={T(10) + 3.9} b={T(11) - 0.2} items={[['#FFA27B', 'Obat ARV']]} top={470} />
           <LegendBox t={t} a={CL(13, 1) + 0.5} b={CL(13, 1) + 4.8} items={[['#FFA27B', 'Obat ARV']]} />
         </AbsoluteFill>
       )}

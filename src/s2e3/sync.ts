@@ -69,19 +69,19 @@ export const SYNC_SEGS: SyncSeg[] = [
   "text": "Itu reaksi manusia yang wajar, dan kamu tidak sendirian.",
   "sa": 10.83,
   "sb": 14.64,
-  "a": 11.33,
-  "b": 15.14,
+  "a": 11.38,
+  "b": 15.19,
   "clauses": [
    {
     "text": "Itu reaksi manusia yang wajar,",
-    "a": 11.33,
-    "b": 13.14,
+    "a": 11.38,
+    "b": 13.19,
     "anchored": true
    },
    {
     "text": "dan kamu tidak sendirian.",
-    "a": 13.53,
-    "b": 15.14,
+    "a": 13.58,
+    "b": 15.19,
     "anchored": true
    }
   ]
@@ -91,13 +91,13 @@ export const SYNC_SEGS: SyncSeg[] = [
   "text": "Lalu apa yang membantu?",
   "sa": 15.16,
   "sb": 16.63,
-  "a": 15.59,
-  "b": 17.06,
+  "a": 15.69,
+  "b": 17.16,
   "clauses": [
    {
     "text": "Lalu apa yang membantu?",
-    "a": 15.59,
-    "b": 17.06,
+    "a": 15.69,
+    "b": 17.16,
     "anchored": true
    }
   ]
@@ -107,19 +107,19 @@ export const SYNC_SEGS: SyncSeg[] = [
   "text": "Pertama, beri dirimu jeda.",
   "sa": 17.08,
   "sb": 19.13,
-  "a": 17.36,
-  "b": 19.41,
+  "a": 18.06,
+  "b": 20.11,
   "clauses": [
    {
     "text": "Pertama,",
-    "a": 17.36,
-    "b": 17.96,
+    "a": 18.06,
+    "b": 18.66,
     "anchored": true
    },
    {
     "text": "beri dirimu jeda.",
-    "a": 18.28,
-    "b": 19.41,
+    "a": 18.98,
+    "b": 20.11,
     "anchored": true
    }
   ]
@@ -129,13 +129,13 @@ export const SYNC_SEGS: SyncSeg[] = [
   "text": "Tidak semua harus diputuskan hari ini.",
   "sa": 19.61,
   "sb": 21.81,
-  "a": 19.71,
-  "b": 21.91,
+  "a": 20.46,
+  "b": 22.66,
   "clauses": [
    {
     "text": "Tidak semua harus diputuskan hari ini.",
-    "a": 19.71,
-    "b": 21.91,
+    "a": 20.46,
+    "b": 22.66,
     "anchored": true
    }
   ]
@@ -145,19 +145,19 @@ export const SYNC_SEGS: SyncSeg[] = [
   "text": "Kedua, cari satu orang yang aman untuk bercerita.",
   "sa": 22.31,
   "sb": 25.64,
-  "a": 22.36,
-  "b": 25.69,
+  "a": 23.76,
+  "b": 27.09,
   "clauses": [
    {
     "text": "Kedua,",
-    "a": 22.36,
-    "b": 22.86,
+    "a": 23.76,
+    "b": 24.26,
     "anchored": true
    },
    {
     "text": "cari satu orang yang aman untuk bercerita.",
-    "a": 23.28,
-    "b": 25.69,
+    "a": 24.68,
+    "b": 27.09,
     "anchored": true
    }
   ]
@@ -167,19 +167,19 @@ export const SYNC_SEGS: SyncSeg[] = [
   "text": "Ketiga, cari teman sesama orang dengan HIV.",
   "sa": 26.15,
   "sb": 29.31,
-  "a": 25.99,
-  "b": 29.15,
+  "a": 28.19,
+  "b": 31.35,
   "clauses": [
    {
     "text": "Ketiga,",
-    "a": 25.99,
-    "b": 26.56,
+    "a": 28.19,
+    "b": 28.76,
     "anchored": true
    },
    {
     "text": "cari teman sesama orang dengan HIV.",
-    "a": 26.95,
-    "b": 29.15,
+    "a": 29.15,
+    "b": 31.35,
     "anchored": true
    }
   ]
@@ -189,13 +189,13 @@ export const SYNC_SEGS: SyncSeg[] = [
   "text": "Penelitian menunjukkan dukungan sesama ODHIV membantu orang bertahan dalam perawatan.",
   "sa": 29.81,
   "sb": 35.44,
-  "a": 29.45,
-  "b": 35.08,
+  "a": 31.85,
+  "b": 37.48,
   "clauses": [
    {
     "text": "Penelitian menunjukkan dukungan sesama ODHIV membantu orang bertahan dalam perawatan.",
-    "a": 29.45,
-    "b": 35.08,
+    "a": 31.85,
+    "b": 37.48,
     "anchored": true
    }
   ]
@@ -205,19 +205,19 @@ export const SYNC_SEGS: SyncSeg[] = [
   "text": "Keempat, mulai berobat bersama tenaga kesehatan.",
   "sa": 35.92,
   "sb": 39.1,
-  "a": 35.38,
-  "b": 38.56,
+  "a": 38.58,
+  "b": 41.76,
   "clauses": [
    {
     "text": "Keempat,",
-    "a": 35.38,
-    "b": 35.84,
+    "a": 38.58,
+    "b": 39.04,
     "anchored": true
    },
    {
     "text": "mulai berobat bersama tenaga kesehatan.",
-    "a": 36.29,
-    "b": 38.56,
+    "a": 39.49,
+    "b": 41.76,
     "anchored": true
    }
   ]
@@ -227,13 +227,13 @@ export const SYNC_SEGS: SyncSeg[] = [
   "text": "Tapi ombak pertama bukan gambaran seluruh laut.",
   "sa": 39.54,
   "sb": 42.69,
-  "a": 38.86,
-  "b": 42.01,
+  "a": 42.86,
+  "b": 46.01,
   "clauses": [
    {
     "text": "Tapi ombak pertama bukan gambaran seluruh laut.",
-    "a": 38.86,
-    "b": 42.01,
+    "a": 42.86,
+    "b": 46.01,
     "anchored": true
    }
   ]
@@ -243,19 +243,19 @@ export const SYNC_SEGS: SyncSeg[] = [
   "text": "Di Indonesia, lebih dari dua ratus lima puluh ribu orang dengan HIV sedang menjalani pengobatan ARV.",
   "sa": 43.13,
   "sb": 49.74,
-  "a": 42.71,
-  "b": 49.32,
+  "a": 46.71,
+  "b": 53.32,
   "clauses": [
    {
     "text": "Di Indonesia,",
-    "a": 42.71,
-    "b": 43.74,
+    "a": 46.71,
+    "b": 47.74,
     "anchored": false
    },
    {
     "text": "lebih dari dua ratus lima puluh ribu orang dengan HIV sedang menjalani pengobatan ARV.",
-    "a": 43.74,
-    "b": 49.32,
+    "a": 47.74,
+    "b": 53.32,
     "anchored": false
    }
   ]
@@ -265,24 +265,24 @@ export const SYNC_SEGS: SyncSeg[] = [
   "text": "Perasaan pertama itu nyata, tapi ia bukan satu-satunya bab dalam ceritamu.",
   "sa": 50.3,
   "sb": 55.49,
-  "a": 49.67,
-  "b": 54.86,
+  "a": 53.67,
+  "b": 58.86,
   "clauses": [
    {
     "text": "Perasaan pertama itu nyata,",
-    "a": 49.67,
-    "b": 51.34,
+    "a": 53.67,
+    "b": 55.34,
     "anchored": true
    },
    {
     "text": "tapi ia bukan satu-satunya bab dalam ceritamu.",
-    "a": 51.77,
-    "b": 54.86,
+    "a": 55.77,
+    "b": 58.86,
     "anchored": true
    }
   ]
  }
 ];
-export const AUDIO_END = 54.86; // akhir ucapan terakhir (waktu video)
+export const AUDIO_END = 58.86; // akhir ucapan terakhir (waktu video)
 export const TAIL = 8; // ekor diam setelah ucapan terakhir
-export const SYNC_DUR = 62.86;
+export const SYNC_DUR = 66.86;
