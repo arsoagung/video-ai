@@ -1114,3 +1114,58 @@ export const LabReport: React.FC<P & { result?: string }> = ({ result = 'POSITIF
     <rect x={-130} y={196} width={90} height={10} rx={5} fill={LIB_COL.track} opacity={0.7} />
   </G>
 );
+
+// Kondom (S2E4): kemasan foil putih dengan tepi bergerigi dan cincin kondom di tengah. Nominal 150x190. Flat, tanpa outline.
+export const Condom: React.FC<P> = (p) => (
+  <G {...p}>
+    <rect x={-75} y={-95} width={150} height={190} rx={14} fill="#EAF2FB" />
+    <rect x={-75} y={-95} width={150} height={20} rx={10} fill="#C9D6E3" />
+    <rect x={-75} y={75} width={150} height={20} rx={10} fill="#C9D6E3" />
+    {Array.from({ length: 8 }, (_, i) => (
+      <g key={i}>
+        <circle cx={-56 + i * 16} cy={-85} r={3} fill="#EAF2FB" />
+        <circle cx={-56 + i * 16} cy={85} r={3} fill="#EAF2FB" />
+      </g>
+    ))}
+    <circle cx={0} cy={0} r={48} fill="#8FD3F0" />
+    <circle cx={0} cy={0} r={30} fill="#EAF2FB" />
+    <circle cx={0} cy={0} r={12} fill="#8FD3F0" opacity={0.55} />
+    <rect x={-60} y={-60} width={14} height={90} rx={7} fill="#fff" opacity={0.5} />
+  </G>
+);
+
+// Kantong darah di tiang infus (S2E4: transfusi darah): tiang beroda, kantong darah merah menggantung, ruang tetes, selang pendek di bawah.
+// Pusat (0,0) = tengah tiang; tinggi nominal 540 (y -280 sampai +260). Ujung selang keluar di (-40, 20) koordinat lokal. level 0..1 = isi kantong.
+export const BloodBagStand: React.FC<P & { level?: number }> = ({ level = 0.8, ...p }) => (
+  <G {...p}>
+    <rect x={-7} y={-270} width={14} height={500} rx={7} fill={LIB_COL.track} />
+    <rect x={-70} y={-284} width={140} height={14} rx={7} fill={LIB_COL.track} />
+    <rect x={-54} y={225} width={108} height={20} rx={10} fill={LIB_COL.track} />
+    <circle cx={-48} cy={256} r={13} fill="#8FA6C2" />
+    <circle cx={48} cy={256} r={13} fill="#8FA6C2" />
+    <rect x={-44} y={-274} width={8} height={26} rx={4} fill="#8FA6C2" />
+    <rect x={-92} y={-250} width={104} height={168} rx={30} fill="#F6C1C6" opacity={0.55} />
+    <rect x={-92} y={-250 + 168 * (1 - level)} width={104} height={168 * level} rx={30} fill={LIB_COL.blood} />
+    <rect x={-80} y={-238} width={14} height={110} rx={7} fill="#fff" opacity={0.3} />
+    <rect x={-58} y={-190} width={36} height={12} rx={6} fill="#fff" opacity={0.85} />
+    <rect x={-46} y={-202} width={12} height={36} rx={6} fill="#fff" opacity={0.85} />
+    <rect x={-48} y={-86} width={16} height={16} rx={4} fill={LIB_COL.track} />
+    <rect x={-52} y={-70} width={24} height={52} rx={10} fill={LIB_COL.glass} />
+    <circle cx={-40} cy={-34} r={5} fill={LIB_COL.blood} opacity={0.8} />
+    <rect x={-43} y={-18} width={6} height={38} rx={3} fill={LIB_COL.blood} opacity={0.8} />
+  </G>
+);
+
+// Botol susu bayi (S2E4: analogi menyusui): botol bening berisi cairan krem, dot kuning, ring merah muda. Nominal tinggi 210. level 0..1.
+export const BabyBottle: React.FC<P & { level?: number }> = ({ level = 0.7, ...p }) => (
+  <G {...p}>
+    <path d="M -22 -50 C -22 -90 -10 -108 0 -108 C 10 -108 22 -90 22 -50 Z" fill="#FFD27A" />
+    <rect x={-44} y={-52} width={88} height={22} rx={10} fill="#F4A6C8" />
+    <rect x={-34} y={-32} width={68} height={140} rx={16} fill={LIB_COL.glass} />
+    <rect x={-30} y={104 - 132 * level} width={60} height={132 * level} rx={13} fill="#FFE9A8" />
+    {[0, 1, 2].map((i) => (
+      <rect key={i} x={14} y={-4 + i * 34} width={14} height={5} rx={2.5} fill={LIB_COL.ink} opacity={0.3} />
+    ))}
+    <rect x={-26} y={-24} width={9} height={90} rx={4.5} fill="#fff" opacity={0.45} />
+  </G>
+);
