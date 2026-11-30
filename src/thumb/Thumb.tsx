@@ -3,7 +3,7 @@ import { AbsoluteFill, Img, continueRender, delayRender, staticFile } from 'remo
 import { FONT } from '../Board';
 import { FlatCell, FlatVirus, Figure, SHAPE_COL } from '../shared/shapes';
 import { Glass, VDot, WATER_CLEAR } from '../ep5/shapes5';
-import { Actor, ActorSide, POSES_FRONT } from '../shared/actor';
+import { Actor, ActorSide, Chair, POSES_FRONT, POSES_SIDE } from '../shared/actor';
 import { BodyLens, Calendar, Capsule, Clock, CrossBadge, Group, LineChart, Person, TestKit, Document, Clinic, Tablet, PersonPose, Heart, Mosquito, Seed, Home, PointHand } from '../shared/library';
 
 // Thumbnail 9:16 (1080x1920) untuk "Apa bedanya HIV dan AIDS?". Tokoh dari src/shared/shapes.tsx, logo asli.
@@ -577,45 +577,78 @@ export const ThumbS2E4: React.FC = () => {
   );
 };
 
-// "Makan sepiring dengan ODHIV, tertular nggak ya?" (tema biru): dua orang (hijau = ODHIV dengan virus kecil di dada, lavender = kamu) di meja, satu piring + satu sendok di tengah; pill "sepiring"
-export const ThumbS2E5: React.FC = () => (
-  <ThumbFrame
-    theme="biru"
-    title={
-      <>
-        Makan sepiring
-        <br />
-        dengan <span style={{ color: CORAL }}>ODHIV</span>,
-        <br />
-        tertular
-        <br />
-        nggak ya?
-      </>
-    }
-    glowY={1450}
-  >
-    <Svg>
-      <Person cx={220} cy={1500} s={2.3} color="#7ED6A8" />
-      <circle cx={220} cy={1560} r={70} fill="#fff" opacity={0.26} />
-      <FlatVirus cx={220} cy={1560} r={30} />
-      <Person cx={860} cy={1500} s={2.3} color="#B9A2F5" />
-      <rect x={90} y={1640} width={900} height={36} rx={18} fill="#EAF2FB" />
-      <rect x={160} y={1676} width={32} height={120} rx={14} fill="#B3C7DC" />
-      <rect x={888} y={1676} width={32} height={120} rx={14} fill="#B3C7DC" />
-      <ellipse cx={540} cy={1640} rx={210} ry={52} fill="#B3C7DC" />
-      <ellipse cx={540} cy={1628} rx={210} ry={52} fill="#FFFFFF" />
-      <ellipse cx={540} cy={1624} rx={140} ry={32} fill="#DDEBFF" />
-      <ellipse cx={500} cy={1612} rx={54} ry={30} fill="#F4D77E" />
-      <circle cx={580} cy={1608} r={26} fill="#7ED6A8" />
-      <circle cx={626} cy={1618} r={18} fill="#FFB07A" />
-      <g transform="translate(760 1600) rotate(75)">
-        <rect x={-12} y={0} width={24} height={150} rx={12} fill="#EAF2FB" />
-        <ellipse cx={0} cy={-24} rx={38} ry={52} fill="#EAF2FB" />
-      </g>
-    </Svg>
-    <Pill cx={540} cy={1790} text="sepiring" bg="#EAF2FB" fg="#12304F" size={52} />
-  </ThumbFrame>
-);
+// "Makan sepiring dengan ODHIV, tertular nggak ya?" (tema biru): ODHIV (perempuan, pink, virus kecil di dada) dan kamu (biru) duduk di meja, satu piring, masing-masing sendok sendiri; lantai area gelap; pill "sepiring"
+const ikThumb = (x: number, cy: number, s: number, face: 1 | -1, tx: number, ty: number): [number, number, number] => {
+  const lx = ((tx - x) * face) / s, ly = (ty - cy) / s + 50;
+  const vx = lx - 4, vy = ly + 196 - 50 + 50 - 50;
+  const L1 = 108, L2 = 120;
+  const c = (v: number) => Math.max(-1, Math.min(1, v));
+  const d = Math.max(Math.abs(L1 - L2) + 2, Math.min(L1 + L2 - 0.5, Math.hypot(vx, vy)));
+  const phi = (Math.atan2(vx, vy) * 180) / Math.PI;
+  const al = (Math.acos(c((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))) * 180) / Math.PI;
+  const ga = (Math.acos(c((L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2))) * 180) / Math.PI;
+  return [phi - al, 180 - ga, 0];
+};
+export const ThumbS2E5: React.FC = () => {
+  const S5 = 1.15, GR = 1720;
+  const cy = GR - 218 * S5, TTt = Math.round(cy - 44 * S5);
+  const XL5 = 300, XR5 = 780;
+  const spoon = (x: number, y: number, rot: number) => (
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(1.15)`}>
+      <rect x={-8} y={0} width={16} height={120} rx={8} fill="#EAF2FB" />
+      <ellipse cx={0} cy={-18} rx={26} ry={36} fill="#EAF2FB" />
+      <ellipse cx={-8} cy={-26} rx={7} ry={15} fill="#fff" opacity={0.6} />
+    </g>
+  );
+  const tL = { x: 490, y: TTt - 24 }, tR = { x: 590, y: TTt - 24 };
+  const pL = { ...POSES_SIDE.duduk, lean: 4, armN: ikThumb(XL5, cy, S5, 1, tL.x, tL.y), armF: [6, 96, 0] as [number, number, number] };
+  const pR = { ...POSES_SIDE.duduk, lean: 4, armN: ikThumb(XR5, cy, S5, -1, tR.x, tR.y), armF: [6, 96, 0] as [number, number, number] };
+  return (
+    <ThumbFrame
+      theme="biru"
+      title={
+        <>
+          Makan sepiring
+          <br />
+          dengan <span style={{ color: CORAL }}>ODHIV</span>,
+          <br />
+          tertular
+          <br />
+          nggak ya?
+        </>
+      }
+      glowY={1450}
+    >
+      <svg width={THUMB_W} height={THUMB_H} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
+        <rect x={-600} y={GR} width={2300} height={1200} fill="#030E26" opacity={0.34} />
+        <g>
+          <Chair cx={XL5} cy={cy} s={S5} />
+          <ActorSide cx={XL5} cy={cy} s={S5} role="pink" pose={pL} />
+        </g>
+        <g transform={`translate(${2 * XR5} 0) scale(-1 1)`}>
+          <Chair cx={XR5} cy={cy} s={S5} />
+          <ActorSide cx={XR5} cy={cy} s={S5} role="blue" pose={pR} />
+        </g>
+        <circle cx={XL5 + 40} cy={cy - 124 * S5 + 20} r={46} fill="#fff" opacity={0.26} />
+        <FlatVirus cx={XL5 + 40} cy={cy - 124 * S5 + 20} r={32} />
+        <rect x={190} y={TTt} width={700} height={30} rx={15} fill="#EAF2FB" />
+        <rect x={220} y={TTt + 30} width={26} height={GR - TTt - 30} rx={12} fill="#B3C7DC" />
+        <rect x={834} y={TTt + 30} width={26} height={GR - TTt - 30} rx={12} fill="#B3C7DC" />
+        <g transform={`translate(540 ${TTt - 12}) scale(1.1)`}>
+          <ellipse cx={0} cy={10} rx={130} ry={34} fill="#B3C7DC" />
+          <ellipse cx={0} cy={0} rx={130} ry={34} fill="#FFFFFF" />
+          <ellipse cx={0} cy={-2} rx={86} ry={20} fill="#DDEBFF" />
+          <ellipse cx={-26} cy={-10} rx={34} ry={20} fill="#F4D77E" />
+          <circle cx={22} cy={-12} r={16} fill="#7ED6A8" />
+          <circle cx={44} cy={-6} r={11} fill="#FFB07A" />
+        </g>
+        {spoon(tL.x, tL.y + 10, 70)}
+        {spoon(tR.x, tR.y + 10, -70)}
+      </svg>
+      <Pill cx={540} cy={1790} text="sepiring" bg="#EAF2FB" fg="#12304F" size={52} />
+    </ThumbFrame>
+  );
+};
 
 // ---- S2E6: "Tidak terdeteksi maka tidak menularkan. Ini Buktinya."
 export const ThumbS2E6: React.FC = () => (
