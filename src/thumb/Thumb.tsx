@@ -3,7 +3,7 @@ import { AbsoluteFill, Img, continueRender, delayRender, staticFile } from 'remo
 import { FONT } from '../Board';
 import { FlatCell, FlatVirus, Figure, SHAPE_COL } from '../shared/shapes';
 import { Glass, VDot, WATER_CLEAR } from '../ep5/shapes5';
-import { Actor, POSES_FRONT } from '../shared/actor';
+import { Actor, ActorSide, POSES_FRONT } from '../shared/actor';
 import { BodyLens, Calendar, Capsule, Clock, CrossBadge, Group, LineChart, Person, TestKit, Document, Clinic, Tablet, PersonPose, Heart, Mosquito, Seed, Home } from '../shared/library';
 
 // Thumbnail 9:16 (1080x1920) untuk "Apa bedanya HIV dan AIDS?". Tokoh dari src/shared/shapes.tsx, logo asli.
@@ -447,7 +447,7 @@ export const ThumbS1E11: React.FC = () => (
 );
 
 // Judul: "Yang paling menyakitkan kadang bukan virusnya, tapi stigma." (S2E1, tema biru = pembuka video).
-// Orang (lavender = tokoh "kamu") dengan virus kecil; sekelompok orang di seberang menjauh, pill "stigma".
+// Karakter modular: tokoh biru dengan virus kecil di dada; sekelompok orang (kuning, teal, pink) di seberang membelakangi (menjauh), pill "stigma".
 export const ThumbS2E1: React.FC = () => (
   <ThumbFrame
     theme="biru"
@@ -467,10 +467,10 @@ export const ThumbS2E1: React.FC = () => (
     glowY={1450}
   >
     <Svg>
-      <Person cx={270} cy={1500} s={2.6} color="#B9A2F5" />
-      <BodyLens cx={272} cy={1585} s={2.2} />
-      {[0, 1, 2].map((i) => (
-        <Person key={i} cx={690 + i * 130} cy={1540 + (i % 2) * 14} s={1.5 - i * 0.12} rot={10 + i * 3} color={['#F4D77E', '#7ED6A8', '#8FBDF7'][i]} />
+      <Actor cx={290} cy={1700 - 354 * 0.9} s={0.9} role="blue" pose={{ head: 12, lean: 4 }} />
+      <BodyLens cx={290} cy={1700 - 354 * 0.9 - 120 * 0.9} s={1.6} />
+      {(['yellow', 'teal', 'pink'] as const).map((r, i) => (
+        <ActorSide key={i} cx={650 + i * 130} cy={1700 - 354 * (0.62 - i * 0.04)} s={0.62 - i * 0.04} role={r} pose={{ head: 10, lean: 4 }} />
       ))}
     </Svg>
     <Pill cx={540} cy={1790} text="stigma" bg="#EAF2FB" fg="#12304F" size={52} />
