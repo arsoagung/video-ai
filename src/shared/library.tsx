@@ -1095,3 +1095,22 @@ export const TearCalendar: React.FC<P & { month?: string; next?: string; tear?: 
     </G>
   );
 };
+
+// Kertas hasil tes HIV (S2E3 revisi): laporan lab umum, judul "HASIL TES", baris data, "HIV" dan badge "POSITIF". Ukuran nominal 340x450. Teks sengaja jelas terbaca.
+export const LabReport: React.FC<P & { result?: string }> = ({ result = 'POSITIF', ...p }) => (
+  <G {...p}>
+    <rect x={-170} y={-225} width={340} height={450} rx={26} fill="#F7FAFF" />
+    <path d="M -170 -199 A 26 26 0 0 1 -144 -225 L 144 -225 A 26 26 0 0 1 170 -199 L 170 -150 L -170 -150 Z" fill={SHAPE_COL.cd4} />
+    <text textAnchor="middle" y={-174} fontFamily={FONT} fontSize={34} fontWeight={800} fill="#fff">HASIL TES</text>
+    {[-112, -78, -44].map((y, i) => (
+      <g key={y}>
+        <rect x={-130} y={y} width={i === 0 ? 70 : 54} height={12} rx={6} fill={LIB_COL.track} />
+        <rect x={-40} y={y} width={i === 0 ? 150 : 120} height={12} rx={6} fill={LIB_COL.track} opacity={0.6} />
+      </g>
+    ))}
+    <text textAnchor="middle" y={62} fontFamily={FONT} fontSize={104} fontWeight={800} fill={LIB_COL.ink}>HIV</text>
+    <rect x={-128} y={92} width={256} height={84} rx={42} fill="#FF6B4D" />
+    <text textAnchor="middle" y={150} fontFamily={FONT} fontSize={52} fontWeight={800} fill="#fff">{result}</text>
+    <rect x={-130} y={196} width={90} height={10} rx={5} fill={LIB_COL.track} opacity={0.7} />
+  </G>
+);

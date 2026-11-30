@@ -90,6 +90,7 @@ Selain `shapes.tsx`, semua objek di bawah ini WAJIB diimpor dari `src/shared/lib
 | Olahraga (analogi) | `Goal(net)` (gawang + jaring, net 0..1 = kembung), `Ball` |
 | Data (lanjutan) | `CompareBars(labelA, labelB, pa, pb, mark)` (dua bar tanpa angka, B = 2,35x A, penanda 2x) |
 | Pose (S2E2) | `PersonPose(color, bow, lift)` (orang berpose: `bow` -1 lega .. 0 netral .. 1 tertunduk, `lift` 0..1 lengan terangkat; Person lama tidak diubah) |
+| Hasil tes (S2E3) | `LabReport(result)` (kertas hasil tes HIV: judul HASIL TES, baris data, "HIV" besar, badge POSITIF; nominal 340x450) |
 | Kalender sobek (S2E2) | `TearCalendar(month, next, tear)` (kalender dengan nama bulan; `tear` 0..1 = halaman atas terkelupas dari sudut kiri atas, jatuh, memudar, memperlihatkan bulan `next`; untuk hitungan bulan) |
 | Uang (analogi) | `Coin` (koin polos; dengan `CrossBadge` = gratis) |
 | Manusia & tempat | `Person(color, kid)`, `Group(n)`, `Heart`, `Hug`, `MotherBaby`, `Home`, `Clinic`, `Hospital` (rumah sakit; juga `public/svg/rumah-sakit.svg`), `SpeechBubble(text, tail, w)`, `Lock(open)`, `Document(kind: paper/card, stamp)` |
