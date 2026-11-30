@@ -3,6 +3,8 @@ import { AbsoluteFill, Audio, Img, continueRender, delayRender, staticFile, useC
 import { FONT, FPS } from '../Board';
 import { ez, lerp, win, out3, sine, back, in3 } from '../motion';
 import * as L from '../shared/library';
+import { Actor } from '../shared/actor';
+import type { ActorRole, ActorHair, Pose } from '../shared/actor';
 import { LIB_COL } from '../shared/library';
 import { FlatVirus, FlatCell, SHAPE_COL } from '../shared/shapes';
 import { CUES, CLOSE, SCENE_T, T, CL, EP_DUR } from './timeline';
@@ -190,11 +192,20 @@ const Drop: React.FC<{ x: number; y: number; s?: number; color: string; op?: num
     <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`} opacity={op}>
       <path d={DROP_D} fill={color} />
       <ellipse cx={-30} cy={22} rx={9} ry={18} fill="#fff" opacity={0.35} transform="rotate(20 -30 22)" />
-      {virus && <FlatVirus cx={4} cy={30} r={25} rot={t * 24} />}
+      {virus && <FlatVirus cx={4} cy={30} r={29} rot={t * 24} />}
     </g>
   );
 const bob = (t: number, i: number, a = 6) => Math.sin(t * 2.4 + i * 1.3) * a;
 const pop = (t: number, a: number, d = 0.4) => pr(t, a, a + d, back);
+
+// ---------------- karakter modular (src/shared/actor.tsx) ----------------
+const cyOf = (gy: number, s: number) => gy - 354 * s; // gy = garis tanah
+const GROUND = 1440; // garis tanah semua adegan; lantai = area gelap dari sini ke tepi bawah layar (README: Lantai = area gelap)
+const Floor: React.FC<{ op?: number }> = ({ op = 1 }) => (op < 0.01 ? null : <rect x={-300} y={GROUND} width={1700} height={900} fill="#030E26" opacity={0.34 * op} />);
+const Fr: React.FC<{ x: number; gy: number; s: number; role: ActorRole; pose?: Pose; op?: number; hair?: ActorHair }> = ({ x, gy, s, role, pose, op = 1, hair }) =>
+  op < 0.005 || s < 0.01 ? null : <Actor cx={x} cy={cyOf(gy, s)} s={s} role={role} pose={pose} op={op} hair={hair} />;
+type A3 = [number, number, number];
+const bl = (a: A3, b: A3, k: number): A3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 
 // ---- Adegan 1 (kalimat 1): lima tetes cairan muncul satu per satu, tiap tetes membawa virus
 const Scene1: React.FC<{ t: number }> = ({ t }) => {
@@ -203,7 +214,7 @@ const Scene1: React.FC<{ t: number }> = ({ t }) => {
     <>
       {FLUIDS.map((c, i) => {
         const k = pop(t, s + 0.3 + i * 0.5, 0.45);
-        return <Drop key={i} x={140 + i * 200} y={980 + bob(t, i, 7) * k} s={1.05 * k} color={c} op={k} t={t} />;
+        return <Drop key={i} x={140 + i * 200} y={900 + bob(t, i, 8) * k} s={1.45 * k} color={c} op={k} t={t} />;
       })}
     </>
   );
@@ -218,14 +229,14 @@ const Scene2: React.FC<{ t: number }> = ({ t }) => {
   return (
     <>
       {FLUIDS.map((c, i) => (
-        <Drop key={i} x={lerp(140 + i * 200, 240 + i * 150, mv)} y={lerp(980, 640, mv) + bob(t, i, 4)} s={lerp(1.05, 0.62, mv)} color={c} t={t} />
+        <Drop key={i} x={lerp(140 + i * 200, 220 + i * 160, mv)} y={lerp(900, 620, mv) + bob(t, i, 4)} s={lerp(1.45, 0.8, mv)} color={c} t={t} />
       ))}
       {[0, 1, 2, 3].map((i) => (
-        <Drop key={'b' + i} x={200 + i * 227} y={1130 + bob(t, i + 2, 5) * cl[i]} s={1.0 * cl[i]} color={FL.bening} op={cl[i]} virus={false} />
+        <Drop key={'b' + i} x={200 + i * 227} y={1150 + bob(t, i + 2, 5) * cl[i]} s={1.3 * cl[i]} color={FL.bening} op={cl[i]} virus={false} />
       ))}
       <g opacity={cr}>
-        <FlatVirus cx={540} cy={880} r={44 * cr} dim={0.85} rot={t * 10} />
-        <L.CrossBadge cx={612} cy={828} s={0.55 * cr} />
+        <FlatVirus cx={540} cy={890} r={56 * cr} dim={0.85} rot={t * 10} />
+        <L.CrossBadge cx={628} cy={826} s={0.7 * cr} />
       </g>
     </>
   );
@@ -241,13 +252,13 @@ const Scene3: React.FC<{ t: number }> = ({ t }) => {
   return (
     <>
       {FLUIDS.map((c, i) => (
-        <Drop key={i} x={240 + i * 150} y={640 + bob(t, i, 4)} s={0.62} color={c} t={t} />
+        <Drop key={i} x={220 + i * 160} y={620 + bob(t, i, 4)} s={0.8} color={c} t={t} />
       ))}
       {[0, 1, 2, 3].map((i) => (
-        <Drop key={'b' + i} x={200 + i * 227} y={1130} s={1.0} color={FL.bening} op={fade} virus={false} />
+        <Drop key={'b' + i} x={200 + i * 227} y={1150} s={1.3} color={FL.bening} op={fade} virus={false} />
       ))}
-      <L.Magnifier cx={lerp(200, 800, sweep) - 70} cy={640 - 50 + 20 * Math.sin(sweep * Math.PI)} s={1.15 * mg} op={mg} rot={0} />
-      <L.SpeechBubble cx={540} cy={920} s={1.05 * q} op={q} text="?" w={220} tail="l" />
+      <L.Magnifier cx={lerp(180, 780, sweep) - 100} cy={620 - 70 + 24 * Math.sin(sweep * Math.PI)} s={1.5 * mg} op={mg} />
+      <L.SpeechBubble cx={540} cy={930} s={1.3 * q} op={q} text="?" w={220} tail="l" />
     </>
   );
 };
@@ -256,7 +267,7 @@ const Scene3: React.FC<{ t: number }> = ({ t }) => {
 const Scene4: React.FC<{ t: number }> = ({ t }) => {
   const xs = [130, 335, 540, 745, 950];
   const labels = ['darah', 'air mani', 'cairan vagina', 'cairan dubur', 'ASI'];
-  const ly = [1010, 1100, 1010, 1100, 1010];
+  const ly = [1060, 1150, 1060, 1150, 1060];
   const s0 = T(4);
   return (
     <>
@@ -266,7 +277,7 @@ const Scene4: React.FC<{ t: number }> = ({ t }) => {
         const lab = pr(t, a, a + 0.3);
         return (
           <React.Fragment key={i}>
-            <Drop x={xs[i]} y={800 + bob(t, i, 4)} s={lerp(0.9, 1.1, pr(t, s0, s0 + 0.6)) * (1 + 0.22 * hl)} color={c} t={t} />
+            <Drop x={xs[i]} y={840 + bob(t, i, 4)} s={lerp(1.0, 1.3, pr(t, s0, s0 + 0.6)) * (1 + 0.2 * hl)} color={c} t={t} />
             <SvgPill x={xs[i]} y={ly[i]} text={labels[i]} k="neutral" size={32} op={lab} />
           </React.Fragment>
         );
@@ -274,108 +285,125 @@ const Scene4: React.FC<{ t: number }> = ({ t }) => {
       {(() => {
         const a = CL(4, 1) + 0.9;
         const k = pop(t, a, 0.45);
-        return <Drop x={lerp(335, 395, k) } y={lerp(800, 700, k)} s={0.5 * k} color={FL.mani} op={k} />;
+        return <Drop x={lerp(335, 405, k)} y={lerp(840, 700, k)} s={0.6 * k} color={FL.mani} op={k} />;
       })()}
     </>
   );
 };
 
-// ---- Adegan 5 (kalimat 5): "cairan saja belum cukup": kawanan tetes mendekati gembok tertutup lalu terpental
+// ---- Adegan 5 (kalimat 5): "cairan saja belum cukup": lima tetes jatuh ke tubuh orang yang kulitnya utuh, lalu menggelincir turun dan jatuh ke lantai (tidak masuk)
 const Scene5: React.FC<{ t: number }> = ({ t }) => {
   const s = T(5);
-  const lk = pop(t, s - 0.1, 0.4);
-  const go = pr(t, s + 0.35, s + 1.0, in3);
-  const back_ = pr(t, s + 1.0, s + 1.7, out3);
-  const dx = lerp(0, 320, go) - lerp(0, 190, back_);
-  const shake = pr(t, s + 1.0, s + 1.05) * (1 - pr(t, s + 1.0, s + 1.5)) * Math.sin(t * 60) * 8;
+  const me = pop(t, s - 0.15, 0.4);
+  const fl = win(t, s - 0.3, T(6) + 0.3, 0.4);
   return (
     <>
-      <L.Lock cx={780 + shake} cy={1000} s={1.9 * lk} op={lk} />
-      {FLUIDS.map((c, i) => (
-        <Drop key={i} x={190 + dx + (i % 3) * 78} y={900 + Math.floor(i / 3) * 130 + (i % 3 === 1 ? -26 : 0)} s={0.5} color={c} t={t} />
-      ))}
+      <Floor op={fl} />
+      <Fr x={540} gy={GROUND} s={0.88} role="teal" op={me} />
+      {FLUIDS.map((c, i) => {
+        const side = i % 2 === 0 ? -1 : 1;
+        const a = s + 0.15 + i * 0.3;
+        const fall = pr(t, a, a + 0.4, in3);
+        const slide = pr(t, a + 0.4, a + 1.15, sine);
+        const fade = 1 - pr(t, a + 1.0, a + 1.3);
+        const x = 540 + side * (50 + 8 * i) + side * 120 * slide;
+        const y = lerp(520, 960, fall) + (1405 - 960) * slide;
+        return fall > 0 ? <Drop key={i} x={x} y={y} s={0.6} color={c} op={fade} t={t} rot={side * -28 * slide} /> : null;
+      })}
     </>
   );
 };
 
-// ---- Adegan 6 (kalimat 6): jalur masuk satu per satu (gembok terbuka, seks tanpa pelindung, jarum bergantian, ibu ke bayi, transfusi/tusukan)
+// ---- Adegan 6 (kalimat 6): jalur masuk satu per satu (jalan, seks tanpa pelindung, jarum bergantian, ibu ke bayi, transfusi/tusukan)
 const Vig: React.FC<{ t: number; a: number; b: number; children: React.ReactNode }> = ({ t, a, b, children }) => {
   const o = win(t, a, b, 0.3);
   return o < 0.01 ? null : <g opacity={o}>{children}</g>;
 };
+const HUG_L: A3 = [62, -48, 0];
 const Scene6: React.FC<{ t: number }> = ({ t }) => {
   const c = (k: number) => CL(6, k);
   const end = (k: number) => (k < 6 ? CL(6, k + 1) : T(7));
-  // V0: gembok terbuka, tetes lewat
+  // V0: jalur = jalan; tetes melaju di jalan
   const v0a = c(0);
-  const lockOpen = t > v0a + 0.9;
-  const lk = pop(t, v0a - 0.1, 0.4);
-  const pass = pr(t, v0a + 1.1, v0a + 1.9, sine);
-  // V1: seks tanpa pelindung
+  const rd = pop(t, v0a - 0.1, 0.4);
+  const pass = pr(t, v0a + 0.7, v0a + 1.9, sine);
+  // V1: seks tanpa pelindung (kamu + perempuan, saling merangkul; kondom dicoret)
   const v1a = c(1);
   const e1 = pop(t, v1a - 0.05, 0.4);
   const sh = pop(t, v1a + 0.35, 0.4);
   const x1 = pr(t, v1a + 0.7, v1a + 1.4, sine);
+  const hug1 = pr(t, v1a + 0.1, v1a + 0.7, sine);
   // V2: jarum bergantian
   const v2a = c(2);
   const p2 = pop(t, v2a - 0.05, 0.4);
+  const reach = pr(t, v2a + 0.0, v2a + 0.4, sine);
   const sy1 = pr(t, v2a + 0.2, v2a + 0.95, sine);
   const sy2 = pr(t, v2a + 1.05, v2a + 1.8, sine);
-  const synX = lerp(lerp(330, 750, sy1), 330, sy2);
-  // V3-V5: ibu dan bayi
+  const synX = lerp(lerp(340, 740, sy1), 340, sy2);
+  // V3-V5: ibu dan bayi (hamil, persalinan, botol susu sebagai analogi menyusui)
   const m0 = c(3);
   const mo = pop(t, m0 - 0.05, 0.45);
-  const dr1 = pr(t, m0 + 0.35, m0 + 1.2, sine); // hamil: tetes ke perut
-  const out_ = pr(t, c(4) + 0.0, c(4) + 0.6, sine); // persalinan: bayi keluar
-  const asi = pr(t, c(5) + 0.1, c(5) + 0.95, sine); // menyusui: ASI ke bayi
-  const babyX = lerp(540, 770, out_);
-  const babyY = lerp(1058, 1075, out_);
+  const dr1 = pr(t, m0 + 0.35, m0 + 1.2, sine);
+  const out_ = pr(t, c(4) + 0.0, c(4) + 0.6, sine);
+  const bt = pr(t, c(5) + 0.1, c(5) + 0.95, sine);
+  const hold = pr(t, c(5) - 0.1, c(5) + 0.4, sine);
+  const bp = pop(t, c(5) - 0.1, 0.35);
+  const babyS = lerp(0.2, 0.36, out_);
+  const babyX = lerp(380, 720, out_);
+  const babyGy = lerp(1171, GROUND, out_);
   // V6: transfusi / tusukan
   const v6a = c(6);
   const t6 = pop(t, v6a - 0.05, 0.4);
   const flow = pr(t, v6a + 0.2, v6a + 1.3, sine);
   const jab = pr(t, v6a + 1.7, v6a + 2.4, sine);
-  const dots = [c(1) + 0.8, c(2) + 0.8, m0 + 0.8, v6a + 0.5];
+  const cur = t < c(2) ? 1 : t < m0 ? 2 : t < c(6) ? 3 : 4;
+  const nums = win(t, c(1) - 0.2, T(7) + 0.1, 0.3);
   return (
     <>
+      <Floor op={win(t, c(1) - 0.3, T(7) + 0.3, 0.4)} />
       <Vig t={t} a={v0a} b={end(0)}>
-        <L.Lock cx={540} cy={900} s={1.9 * lk} op={lk} open={lockOpen} />
-        <Drop x={lerp(180, 900, pass)} y={900 + bob(t, 0, 5)} s={0.55} color={FL.darah} t={t} />
-        <line x1={110} y1={1060} x2={970} y2={1060} stroke="#EAF2FB" strokeWidth={8} strokeLinecap="round" strokeDasharray="2 22" opacity={0.7} />
-      </Vig>
+        <L.Road cx={540} cy={1000} w={1000} h={240} s={rd} op={rd} />
+        <Drop x={lerp(130, 950, pass)} y={985 + bob(t, 0, 4)} s={0.85} color={FL.darah} t={t} />
+              </Vig>
       <Vig t={t} a={v1a} b={end(1)}>
-        <L.Embrace cx={540} cy={960} s={1.9 * e1} op={e1} colorA="#8FBDF7" colorB="#F4D77E" heart={false} />
-        <L.Shield cx={540} cy={640} s={0.85 * sh} op={sh} color="#72E3D3" />
-        <L.CrossBadge cx={620} cy={700} s={0.5 * sh} op={sh} />
-        <Drop x={lerp(360, 720, x1)} y={760 - 70 * Math.sin(x1 * Math.PI)} s={0.42} color={FL.mani} op={x1 > 0 ? 1 : 0} t={t} />
+        <Fr x={lerp(380, 450, hug1)} gy={GROUND} s={0.8} role="blue" op={e1} pose={{ armR: bl([7, 0, 0], HUG_L, hug1), head: 6 * hug1 }} />
+        <Fr x={lerp(700, 630, hug1)} gy={GROUND} s={0.8} role="pink" op={e1} pose={{ armL: bl([7, 0, 0], HUG_L, hug1), head: -6 * hug1 }} />
+        <L.Condom cx={540} cy={560} s={0.95 * sh} op={sh} />
+        <L.CrossBadge cx={640} cy={640} s={0.6 * sh} op={sh} />
+        <Drop x={lerp(470, 610, x1)} y={810 - 60 * Math.sin(x1 * Math.PI)} s={0.5} color={FL.mani} op={x1 > 0 ? 1 : 0} t={t} />
       </Vig>
       <Vig t={t} a={v2a} b={end(2)}>
-        <L.Person cx={230} cy={900} s={2.1 * p2} op={p2} color="#8FBDF7" />
-        <L.Person cx={850} cy={900} s={2.1 * p2} op={p2} color="#F4D77E" />
-        <L.Syringe cx={synX} cy={940} s={0.95} fill={0.7} />
-        <Drop x={synX - 5} y={850} s={0.34} color={FL.darah} t={t} />
+        <Fr x={200} gy={GROUND} s={0.85} role="teal" op={p2} pose={{ armR: bl([7, 0, 0], [84, -8, 0], reach) }} />
+        <Fr x={880} gy={GROUND} s={0.85} role="yellow" op={p2} pose={{ armL: bl([7, 0, 0], [84, -8, 0], reach) }} />
+        <L.Syringe cx={synX} cy={990} s={1.1} fill={0.7} op={reach} />
+        <Drop x={synX - 5} y={900} s={0.42} color={FL.darah} op={reach} t={t} />
       </Vig>
       <Vig t={t} a={m0} b={end(5)}>
-        <L.Person cx={540} cy={940} s={2.3 * mo} op={mo} color="#F4D77E" />
-        <circle cx={540} cy={1058} r={50 * mo} fill="#FFFFFF" opacity={0.32 * mo * (1 - out_)} />
-        <g transform={`translate(${babyX} ${babyY}) scale(${lerp(0.75, 1.0, out_) * mo})`} opacity={mo}>
-          <circle cx={0} cy={-16} r={22} fill="#FF9C85" />
-          <path d="M -30 34 Q -30 4 0 4 Q 30 4 30 34 Z" fill="#FF9C85" />
+        <Fr x={380} gy={GROUND} s={0.95} role="yellow" op={mo} pose={{ armR: bl([7, 0, 0], [50, -40, 0], hold), head: 5 * hold }} hair="bun" />
+        <circle cx={380} cy={cyOf(GROUND, 0.95) - 6} r={104 * mo} fill="#FFFFFF" opacity={0.5 * mo * (1 - out_)} />
+        <Fr x={babyX} gy={babyGy} s={babyS * mo} role="yellow" op={mo} />
+        <Drop x={380} y={lerp(930, 1060, dr1)} s={0.42} color={FL.darah} op={dr1 > 0 && t < c(4) ? 1 : 0} virus />
+        <g opacity={bp}>
+          <L.BabyBottle cx={lerp(505, 640, bt)} cy={lerp(1085, 1225, bt)} rot={lerp(20, 90, bt)} s={1.25 * bp} />
+          <FlatVirus cx={lerp(505, 640, bt)} cy={lerp(1085, 1225, bt)} r={17 * bp} rot={t * 30} />
         </g>
-        <Drop x={lerp(540, 540, dr1)} y={lerp(960, 1050, dr1)} s={0.3} color={FL.darah} op={dr1 > 0 && t < c(4) ? 1 : 0} virus />
-        <Drop x={lerp(560, 760, asi)} y={lerp(1000, 1040, asi) - 50 * Math.sin(asi * Math.PI)} s={0.34} color={FL.asi} op={asi > 0 && asi < 0.99 ? 1 : 0} t={t} />
       </Vig>
       <Vig t={t} a={v6a} b={end(6)}>
-        <L.BloodTube cx={230} cy={900} s={1.1 * t6} op={t6} level={lerp(0.8, 0.2, flow)} />
-        <path d="M 290 780 C 430 780 540 880 690 950" fill="none" stroke="#F0616A" strokeWidth={14} strokeLinecap="round" opacity={0.85 * t6} />
-        <L.Person cx={830} cy={940} s={2.2 * t6} op={t6} color="#8FBDF7" />
-        <Drop x={lerp(290, 700, flow)} y={lerp(780, 920, flow) - 30 * Math.sin(flow * Math.PI)} s={0.3} color={FL.darah} op={flow > 0 && flow < 0.98 ? 1 : 0} t={t} />
-        <L.Syringe cx={lerp(560, 640, jab)} cy={lerp(660, 960, jab)} s={0.6} rot={lerp(30, 8, jab)} fill={0.6} op={jab > 0 ? 1 : 0} />
+        <L.BloodBagStand cx={230} cy={GROUND - 269 * 1.25} s={1.25 * t6} op={t6} level={lerp(0.85, 0.25, flow)} />
+        <path d={`M 180 ${GROUND - 269 * 1.25 + 25} C 280 1300 560 1300 690 1140`} fill="none" stroke="#F0616A" strokeWidth={10} strokeLinecap="round" opacity={0.9 * t6} />
+        <Fr x={820} gy={GROUND} s={0.88} role="teal" op={t6} pose={{ armL: [26, -14, 0] }} />
+        <Drop x={lerp(185, 690, flow)} y={lerp(1130, 1140, flow) + 70 * Math.sin(flow * Math.PI)} s={0.36} color={FL.darah} op={flow > 0 && flow < 0.98 ? 1 : 0} t={t} />
+        <L.Syringe cx={lerp(540, 650, jab)} cy={lerp(900, 1090, jab)} s={0.75} rot={lerp(30, 14, jab)} fill={0.6} op={jab > 0 ? 1 : 0} />
       </Vig>
-      {/* penanda empat jalur */}
-      {dots.map((a, i) => {
-        const k = pop(t, a, 0.3);
-        return <circle key={i} cx={540 + (i - 1.5) * 64} cy={1335} r={14 * k} fill="#72E3D3" opacity={k} />;
+      {[1, 2, 3, 4].map((n) => {
+        const on = cur === n;
+        const k = on ? 1.15 : 1;
+        return (
+          <g key={n} transform={`translate(${540 + (n - 2.5) * 100} 380) scale(${k * nums})`} opacity={nums}>
+            <circle r={34} fill={on ? '#72E3D3' : '#FFFFFF'} opacity={on ? 1 : 0.2} />
+            <text textAnchor="middle" y={15} fontFamily={FONT} fontWeight={800} fontSize={42} fill={on ? '#063F38' : '#EAF2FB'}>{n}</text>
+          </g>
+        );
       })}
     </>
   );
@@ -402,12 +430,11 @@ const Scene7: React.FC<{ t: number }> = ({ t }) => {
   const enter = pr(t, c(3) + 0.35, c(3) + 1.1, sine);
   const vein = pr(t, c(4) - 0.05, c(4) + 0.4, back);
   const merge = pr(t, c(4) + 0.3, c(4) + 0.9, in3);
-  const flowX = (t * 190) % 160;
+  const flowX = (t * 190) % 840;
   return (
     <>
-      {/* a: selaput lendir */}
       <g opacity={A}>
-        <g transform="translate(540 960)">
+        <g transform="translate(540 960) scale(1.1)">
           <Tissue />
           <rect x={-380} y={-34} width={760} height={64} rx={32} fill="#FFFFFF" opacity={0.18 * moist * (0.6 + 0.8 * pulse)} />
           {[-250, -120, 20, 150, 270].map((x, i) => (
@@ -415,60 +442,59 @@ const Scene7: React.FC<{ t: number }> = ({ t }) => {
           ))}
         </g>
       </g>
-      {/* b: luka terbuka */}
       <g opacity={B}>
-        <g transform="translate(540 960)">
+        <g transform="translate(540 960) scale(1.1)">
           <rect x={-380} y={-34} width={760} height={230} rx={40} fill="#F7C6A5" />
           <path d={`M -34 -34 L 0 ${lerp(-34, 150, cut)} L 34 -34 Z`} fill="#C9434D" />
           <path d={`M -34 -34 L 0 ${lerp(-34, 150, cut)} L 34 -34 Z`} fill="#F0616A" opacity={0.6} transform="scale(0.55 0.9) translate(0 -2)" />
         </g>
       </g>
-      {/* c: aliran darah */}
       <g opacity={C}>
-        <g transform="translate(540 1010)">
-          <rect x={-470} y={-70} width={940} height={140} rx={70} fill="#C9434D" opacity={vein} />
-          <rect x={-450} y={-52} width={900} height={104} rx={52} fill="#F0616A" opacity={vein} />
-          {Array.from({ length: 7 }, (_, i) => {
-            const x = -420 + ((i * 130 + flowX) % 840);
-            return <ellipse key={i} cx={x} cy={i % 2 ? 14 : -14} rx={22} ry={13} fill="#C9434D" opacity={0.7 * vein} />;
-          })}
-        </g>
+        <L.Vessel cx={540} cy={1010} w={940} h={190} op={vein} />
+        {Array.from({ length: 6 }, (_, i) => {
+          const x = 90 + ((i * 150 + flowX) % 900);
+          return <ellipse key={i} cx={x} cy={1010 + (i % 2 ? 22 : -22)} rx={26} ry={15} fill="#C9434D" opacity={0.75 * vein} />;
+        })}
       </g>
-      {/* tetes */}
-      {t < c(3) - 0.05 && <Drop x={lerp(270, 540, touch)} y={lerp(700, 905, touch)} s={0.62 * d0} color={FL.darah} op={d0} t={t} />}
-      {t >= c(3) - 0.05 && t < c(4) - 0.05 && <Drop x={lerp(380, 540, enter)} y={lerp(700, 930, enter)} s={0.62 * (1 - 0.55 * enter)} color={FL.darah} op={1 - 0.6 * enter} t={t} />}
-      {t >= c(4) - 0.05 && <Drop x={lerp(300, 540, merge)} y={lerp(700, 1010, merge)} s={0.62 * (1 - 0.6 * merge)} color={FL.darah} op={1 - merge} t={t} />}
-      {t >= c(4) + 0.9 && <FlatVirus cx={lerp(540, 900, pr(t, c(4) + 0.9, T(8) + 0.2, sine))} cy={1010} r={22} rot={t * 20} />}
-      <SvgPill x={540} y={1330} text="selaput lendir" k="neutral" size={38} op={win(t, c(1) + 0.4, c(3) - 0.05, 0.3)} />
-      <SvgPill x={540} y={1330} text="luka terbuka" k="neutral" size={38} op={win(t, c(3) + 0.1, c(4) - 0.05, 0.3)} />
-      <SvgPill x={540} y={1330} text="aliran darah" k="neutral" size={38} op={win(t, c(4) + 0.1, T(8) + 0.1, 0.3)} />
+      {t < c(3) - 0.05 && <Drop x={lerp(270, 540, touch)} y={lerp(680, 900, touch)} s={0.8 * d0} color={FL.darah} op={d0} t={t} />}
+      {t >= c(3) - 0.05 && t < c(4) - 0.05 && <Drop x={lerp(380, 540, enter)} y={lerp(680, 930, enter)} s={0.8 * (1 - 0.55 * enter)} color={FL.darah} op={1 - 0.6 * enter} t={t} />}
+      {t >= c(4) - 0.05 && <Drop x={lerp(300, 540, merge)} y={lerp(680, 1010, merge)} s={0.8 * (1 - 0.6 * merge)} color={FL.darah} op={1 - merge} t={t} />}
+      {t >= c(4) + 0.9 && <FlatVirus cx={lerp(540, 900, pr(t, c(4) + 0.9, T(8) + 0.2, sine))} cy={1010} r={30} rot={t * 20} />}
+      <SvgPill x={540} y={1330} text="selaput lendir" k="neutral" size={40} op={win(t, c(1) + 0.4, c(3) - 0.05, 0.3)} />
+      <SvgPill x={540} y={1330} text="luka terbuka" k="neutral" size={40} op={win(t, c(3) + 0.1, c(4) - 0.05, 0.3)} />
+      <SvgPill x={540} y={1330} text="aliran darah" k="neutral" size={40} op={win(t, c(4) + 0.1, T(8) + 0.1, 0.3)} />
     </>
   );
 };
 
-// ---- Adegan 8 (kalimat 8): grafik titik 89 dari 100 diagnosis baru berasal dari kontak seksual (CDC)
+// ---- Adegan 8 (kalimat 8): CDC (kartu penjelas) + grafik titik 89 dari 100 diagnosis baru berasal dari kontak seksual
 const WAFFLE_C = '#8FD3F0';
 const Scene8: React.FC<{ t: number }> = ({ t }) => {
   const s = T(8), c1 = CL(8, 1);
-  const cdc = pop(t, s + 0.1, 0.4);
+  const cdc = pop(t, s + 0.1, 0.45);
   const fill = pr(t, c1 + 0.3, c1 + 3.3, sine) * 89;
   const num = pop(t, c1 + 3.3, 0.45);
   const as_ = pop(t, c1 + 4.1, 0.4);
   return (
     <>
-      <SvgPill x={300} y={620} text="CDC" k="cell" size={52} op={cdc} />
-      <g opacity={num} transform={`translate(740 640) scale(${0.85 + 0.15 * num})`}>
-        <text textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={104} fill="#FFFFFF">89%</text>
+      <g opacity={cdc} transform={`translate(0 ${(1 - cdc) * 20})`}>
+        <rect x={90} y={320} width={900} height={216} rx={40} fill="#FFFFFF" opacity={0.12} />
+        <text x={540} y={398} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={64} fill="#8FBDF7">CDC</text>
+        <text x={540} y={451} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={33} fill="#FFFFFF">Centers for Disease Control and Prevention</text>
+        <text x={540} y={500} textAnchor="middle" fontFamily={FONT} fontWeight={600} fontSize={29} fill="#B9C3D0">Lembaga kesehatan masyarakat Amerika Serikat</text>
       </g>
-      <g transform="translate(540 980)">
+      <g opacity={num} transform={`translate(540 640) scale(${0.85 + 0.15 * num})`}>
+        <text textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={100} fill="#FFFFFF">89%</text>
+      </g>
+      <g transform="translate(540 1020)">
         {Array.from({ length: 100 }, (_, n) => {
           const r = Math.floor(n / 10), c = n % 10;
           const lit = n < fill;
           const appear = pr(t, s + 0.15 + n * 0.004, s + 0.6 + n * 0.004);
-          return <circle key={n} cx={(c - 4.5) * 56} cy={(r - 4.5) * 56} r={21 * (0.6 + 0.4 * appear)} fill={lit ? WAFFLE_C : '#B9C3D0'} opacity={(lit ? 1 : 0.55) * appear} />;
+          return <circle key={n} cx={(c - 4.5) * 60} cy={(r - 4.5) * 60} r={23 * (0.6 + 0.4 * appear)} fill={lit ? WAFFLE_C : '#B9C3D0'} opacity={(lit ? 1 : 0.55) * appear} />;
         })}
       </g>
-      <SvgPill x={540} y={1385} text="Amerika Serikat" k="neutral" size={34} op={as_} />
+      <SvgPill x={540} y={1400} text="Amerika Serikat" k="neutral" size={34} op={as_} />
     </>
   );
 };
@@ -487,50 +513,48 @@ const Water: React.FC<{ t: number }> = ({ t }) => (
     <rect x={-90} y={10} width={180} height={52} rx={10} fill="#2F5E92" opacity={0.6} />
   </g>
 );
-const Mosquito: React.FC = () => (
-  <g>
-    <ellipse cx={-14} cy={-26} rx={46} ry={20} fill="#FFFFFF" opacity={0.55} transform="rotate(-25 -14 -26)" />
-    <ellipse cx={14} cy={-30} rx={46} ry={20} fill="#FFFFFF" opacity={0.55} transform="rotate(10 14 -30)" />
-    <ellipse cx={0} cy={4} rx={50} ry={20} fill="#B3C7DC" />
-    <circle cx={-52} cy={4} r={15} fill="#B3C7DC" />
-    <line x1={-64} y1={8} x2={-112} y2={34} stroke="#B3C7DC" strokeWidth={6} strokeLinecap="round" />
-    {[-20, 0, 20].map((x) => <line key={x} x1={x} y1={20} x2={x - 10} y2={54} stroke="#B3C7DC" strokeWidth={5} strokeLinecap="round" />)}
-  </g>
-);
-const Handshake: React.FC = () => (
-  <g>
-    <rect x={-120} y={-24} width={130} height={50} rx={25} fill="#F4D77E" transform="rotate(-8 -50 0)" />
-    <rect x={-10} y={-24} width={130} height={50} rx={25} fill="#7ED6A8" transform="rotate(8 50 0)" />
-    <circle cx={0} cy={2} r={34} fill="#FFFFFF" opacity={0.7} />
-    {[-14, 0, 14].map((x) => <line key={x} x1={x} y1={-12} x2={x} y2={16} stroke="#B3C7DC" strokeWidth={4} strokeLinecap="round" />)}
-  </g>
-);
 const Scene9: React.FC<{ t: number }> = ({ t }) => {
   const s = T(9);
   const vi = pop(t, s + 0.05, 0.45);
   const items: { x: number; y: number; a: number; label: string; node: React.ReactNode }[] = [
     { x: 190, y: 760, a: CL(9, 1), label: 'udara', node: <Wind /> },
-    { x: 190, y: 1010, a: CL(9, 2), label: 'air', node: <Water t={t} /> },
-    { x: 190, y: 1260, a: CL(9, 3), label: 'gigitan nyamuk', node: <Mosquito /> },
-    { x: 890, y: 760, a: CL(9, 4), label: 'pelukan', node: <L.Hug cx={0} cy={10} s={0.8} /> },
-    { x: 890, y: 1010, a: CL(9, 5), label: 'jabat tangan', node: <Handshake /> },
-    { x: 890, y: 1260, a: CL(9, 6), label: 'berbagi makanan', node: <L.DiningTable cx={0} cy={-20} w={300} s={0.62} /> },
+    { x: 190, y: 1020, a: CL(9, 2), label: 'air', node: <Water t={t} /> },
+    { x: 190, y: 1280, a: CL(9, 3), label: 'gigitan nyamuk', node: <L.Mosquito cx={10} cy={0} s={0.9} wing={t * 30} prob={0.8} /> },
+    {
+      x: 890, y: 760, a: CL(9, 4), label: 'pelukan',
+      node: (
+        <>
+          <Actor cx={-24} cy={-4} s={0.24} role="teal" pose={{ armR: [62, -48, 0], head: 6 }} />
+          <Actor cx={24} cy={-4} s={0.24} role="pink" pose={{ armL: [62, -48, 0], head: -6 }} />
+        </>
+      ),
+    },
+    {
+      x: 890, y: 1020, a: CL(9, 5), label: 'jabat tangan',
+      node: (
+        <>
+          <Actor cx={-48} cy={-4} s={0.24} role="teal" pose={{ armR: [86, -8, 0] }} />
+          <Actor cx={48} cy={-4} s={0.24} role="pink" pose={{ armL: [86, -8, 0] }} />
+        </>
+      ),
+    },
+    { x: 890, y: 1280, a: CL(9, 6), label: 'berbagi makanan', node: <L.DiningTable cx={0} cy={-20} w={300} s={0.7} /> },
   ];
   const end = pop(t, CL(9, 6) + 1.3, 0.4);
   return (
     <>
-      <FlatVirus cx={540} cy={1010} r={62 * vi} dim={vi} rot={t * 9} />
+      <FlatVirus cx={540} cy={1020} r={70 * vi} dim={vi} rot={t * 9} />
       {items.map((it, i) => {
         const k = pop(t, it.a - 0.05, 0.35);
         const ln = pr(t, it.a + 0.1, it.a + 0.45);
-        const sx = it.x < 540 ? 470 : 610, ex = it.x < 540 ? it.x + 120 : it.x - 120;
-        const bx = lerp(sx, ex, 0.55), by = lerp(1010, it.y - 10, 0.55);
+        const sx = it.x < 540 ? 460 : 620, ex = it.x < 540 ? it.x + 125 : it.x - 125;
+        const bx = lerp(sx, ex, 0.55), by = lerp(1020, it.y - 10, 0.55);
         return (
           <React.Fragment key={i}>
-            <line x1={sx} y1={1010} x2={lerp(sx, ex, ln)} y2={lerp(1010, it.y - 10, ln)} stroke="#EAF2FB" strokeWidth={7} strokeLinecap="round" strokeDasharray="2 18" opacity={0.8 * ln * (1 - 0.0)} />
-            <g transform={`translate(${it.x} ${it.y}) scale(${k * 1.1})`} opacity={k}>{it.node}</g>
-            <L.CrossBadge cx={bx} cy={by} s={(0.34 + 0.05 * end) * pr(t, it.a + 0.25, it.a + 0.6, back)} op={pr(t, it.a + 0.25, it.a + 0.5)} />
-            <SvgPill x={it.x} y={it.y + 105} text={it.label} k="neutral" size={30} op={k} />
+            <line x1={sx} y1={1020} x2={lerp(sx, ex, ln)} y2={lerp(1020, it.y - 10, ln)} stroke="#EAF2FB" strokeWidth={7} strokeLinecap="round" strokeDasharray="2 18" opacity={0.8 * ln} />
+            <g transform={`translate(${it.x} ${it.y}) scale(${k * 1.15})`} opacity={k}>{it.node}</g>
+            <L.CrossBadge cx={bx} cy={by} s={(0.38 + 0.05 * end) * pr(t, it.a + 0.25, it.a + 0.6, back)} op={pr(t, it.a + 0.25, it.a + 0.5)} />
+            <SvgPill x={it.x} y={it.y + 120} text={it.label} k="neutral" size={30} op={k} />
           </React.Fragment>
         );
       })}
@@ -545,7 +569,8 @@ const Scene10: React.FC<{ t: number }> = ({ t }) => {
   const pers = pop(t, c(0), 0.4);
   const c0o = 1 - pr(t, c(1) - 0.1, c(1) + 0.3);
   const tg = pop(t, c(1) - 0.05, 0.4);
-  const arrow = pr(t, c(1) + 0.3, c(1) + 0.9, in3);
+  const arrow = pr(t, c(1) + 0.25, c(1) + 0.85, in3);
+  const hit = pr(t, c(1) + 0.85, c(1) + 1.2, out3);
   const k2 = pop(t, c(2) - 0.05, 0.4);
   const k3 = pop(t, c(3) - 0.05, 0.4);
   const k4 = pop(t, c(4) - 0.1, 0.35);
@@ -555,50 +580,54 @@ const Scene10: React.FC<{ t: number }> = ({ t }) => {
   return (
     <>
       <g opacity={c0o}>
-        <Drop x={200} y={900} s={0.8 * pers} color={FL.darah} op={pers} t={t} />
-        <L.Person cx={860} cy={940} s={1.9 * pers} op={pers} color="#B9A2F5" />
-        <line x1={300} y1={920} x2={lerp(300, 740, path)} y2={920} stroke="#EAF2FB" strokeWidth={10} strokeLinecap="round" strokeDasharray="2 22" opacity={0.9} />
-        <polygon points={`${lerp(300, 740, path) + 22},920 ${lerp(300, 740, path) - 6},900 ${lerp(300, 740, path) - 6},940`} fill="#EAF2FB" opacity={path > 0.05 ? 1 : 0} />
+        <Floor op={pers} />
+        <Drop x={190} y={1230} s={1.1 * pers} color={FL.darah} op={pers} t={t} />
+        <Fr x={870} gy={GROUND} s={0.85} role="blue" op={pers} />
+        <line x1={310} y1={1240} x2={lerp(310, 700, path)} y2={1240} stroke="#EAF2FB" strokeWidth={10} strokeLinecap="round" strokeDasharray="2 22" opacity={0.9} />
+        <polygon points={`${lerp(310, 700, path) + 24},1240 ${lerp(310, 700, path) - 6},1218 ${lerp(310, 700, path) - 6},1262`} fill="#EAF2FB" opacity={path > 0.05 ? 1 : 0} />
       </g>
-      <g opacity={tg} transform="translate(540 640) scale(1.3)">
+      <g opacity={tg} transform={`translate(540 620) scale(${1.5 * (1 + 0.06 * Math.sin(hit * Math.PI))})`}>
         {[[118, '#EAF2FB'], [84, '#FF9C85'], [50, '#EAF2FB'], [18, '#FF6B4D']].map(([r, c], i) => (
           <circle key={i} r={(r as number)} fill={c as string} />
         ))}
-        <g transform={`translate(${lerp(260, 0, arrow)} ${lerp(-220, 0, arrow)}) rotate(-42)`} opacity={arrow > 0.02 ? 1 : 0}>
-          <rect x={-90} y={-5} width={100} height={10} rx={5} fill="#F4D77E" />
-          <polygon points="10,-14 36,0 10,14" fill="#EAF2FB" />
-          <polygon points="-90,-5 -110,-18 -100,0 -110,18 -90,5" fill="#72E3D3" />
+        {/* panah datang dari barat daya (kiri bawah) menuju titik pusat; ujung panah tepat di pusat */}
+        <g transform={`translate(${lerp(-250, -2, arrow)} ${lerp(250, 2, arrow)}) rotate(-45)`} opacity={arrow > 0.02 ? 1 : 0}>
+          <rect x={-130} y={-5} width={100} height={10} rx={5} fill="#F4D77E" />
+          <polygon points="-30,-14 0,0 -30,14" fill="#EAF2FB" />
+          <polygon points="-130,-5 -150,-18 -140,0 -150,18 -130,5" fill="#72E3D3" />
         </g>
       </g>
-      <L.Shield cx={270} cy={1010} s={1.1 * k2} op={k2} color="#72E3D3" />
-      <SvgPill x={270} y={1185} text="kondom" k="neutral" size={32} op={k2} />
-      <L.Syringe cx={810} cy={1010} s={1.0 * k3} op={k3} fill={0.7} />
-      <L.CheckBadge cx={910} cy={935} s={0.4 * k3} op={k3} />
-      <SvgPill x={810} y={1185} text="jarum steril" k="neutral" size={32} op={k3} />
-      <L.TabletPrEP cx={270} cy={1300} s={1.45 * k4} op={k4} />
-      <L.Tablet cx={lerp(600, 800, tab)} cy={1300} s={1.2 * k5} op={k5 * (1 - 0.0)} />
-      <FlatVirus cx={960} cy={1300} r={lerp(48, 14, shrink) * k5} dim={lerp(1, 0.6, shrink)} rot={t * 12} />
-      <SvgPill x={800} y={1390} text="tidak terdeteksi" k="arv" size={30} op={pr(t, c(5) + 2.0, c(5) + 2.4)} />
+      <L.Condom cx={270} cy={1000} s={1.15 * k2} op={k2} />
+      <SvgPill x={270} y={1200} text="kondom" k="neutral" size={34} op={k2} />
+      <L.Syringe cx={810} cy={1010} s={1.15 * k3} op={k3} fill={0.7} />
+      <L.CheckBadge cx={930} cy={930} s={0.45 * k3} op={k3} />
+      <SvgPill x={810} y={1200} text="jarum steril" k="neutral" size={34} op={k3} />
+      <L.TabletPrEP cx={270} cy={1320} s={1.6 * k4} op={k4} />
+      <L.Tablet cx={lerp(590, 790, tab)} cy={1320} s={1.4 * k5} op={k5} />
+      <FlatVirus cx={965} cy={1320} r={lerp(52, 15, shrink) * k5} dim={lerp(1, 0.6, shrink)} rot={t * 12} />
+      <SvgPill x={780} y={1410} text="tidak terdeteksi" k="arv" size={30} op={pr(t, c(5) + 2.0, c(5) + 2.4)} />
     </>
   );
 };
 
-// ---- Adegan 11 (kalimat 11): kenali jalurnya, lalu putus: ikatan antara tetes (virus) dan kamu terputus
+// ---- Adegan 11 (kalimat 11): kenali jalurnya, lalu putus: ikatan antara tetes (virus) dan kamu terputus; kamu mengangkat lengan
 const Scene11: React.FC<{ t: number }> = ({ t }) => {
   const s = T(11), c1 = CL(11, 1);
   const a = pop(t, s - 0.1, 0.45);
   const mg = pop(t, s + 0.2, 0.4);
   const mgO = 1 - pr(t, c1 + 0.2, c1 + 0.6);
   const brk = pr(t, c1 + 0.25, c1 + 1.0, sine);
-  const heart = pop(t, c1 + 0.9, 0.45);
+  const up = pr(t, c1 + 0.8, c1 + 1.5, sine);
+  const heart = pop(t, c1 + 1.0, 0.45);
   const beat = 1 + 0.1 * Math.max(0, Math.sin((t - c1) * 5.5)) ** 3;
   return (
     <>
-      <Drop x={lerp(230, 170, brk)} y={1000} s={1.1 * a} op={a} color={FL.darah} t={t} />
-      <L.Person cx={850} cy={1030} s={2.0 * a} op={a} color={KAMU} />
-      <L.Tie cx={540} cy={1010} len={400} broken={brk} op={a} />
-      <L.Magnifier cx={500} cy={920} s={0.95 * mg} op={mg * mgO} />
-      <L.Heart cx={850} cy={730} s={0.7 * heart * beat} op={heart} color="#7ED6A8" />
+      <Floor op={a} />
+      <Drop x={lerp(220, 150, brk)} y={1180} s={1.4 * a} op={a} color={FL.darah} t={t} />
+      <Fr x={800} gy={GROUND} s={0.95} role="blue" op={a} pose={{ armL: bl([7, 0, 0], [150, 0, 0], up), armR: bl([7, 0, 0], [35, 0, 0], up), head: 8 * up }} />
+      <L.Tie cx={500} cy={1190} len={380} broken={brk} op={a} />
+      <L.Magnifier cx={480} cy={1090} s={1.15 * mg} op={mg * mgO} />
+      <L.Heart cx={790} cy={460} s={0.8 * heart * beat} op={heart} color="#7ED6A8" />
     </>
   );
 };
