@@ -393,7 +393,7 @@ const Scene7: React.FC<{ t: number }> = ({ t }) => {
         <rect x={90} y={SEAT - 70} width={130} height={62} rx={28} fill="#FFFFFF" />
         <rect x={86} y={SEAT - 4} width={150} height={20} rx={10} fill="#8FBDF7" opacity={0.0} />
       </g>
-      <Sd x={300} gy={GY + 110 * sitK} h={H * me * breathe} role="blue" op={me} pose={sit} />
+      <Sd x={300} gy={GY + 100 * sitK} h={H * me * breathe} role="blue" op={me} pose={sit} />
       <L.Heart cx={300} cy={640} s={0.55 * relax} op={relax} color="#7ED6A8" />
     </>
   );
